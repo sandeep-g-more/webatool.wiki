@@ -1,14 +1,12 @@
-# REST API Server
+# Introduction
 
-## Introduction
+# Environment Setup
+## Install Nodejs
+## Create Project
+## Install Packages
+## Create a Simple Express Server
 
-## Environment Setup
-### Install Nodejs
-### Create Project
-### Install Packages
-### Create a Simple Express Server
-
-## Folder Structure & File Structure
+# Folder Structure & File Structure
 
 ## Server.ts
 ```Javascript
