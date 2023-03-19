@@ -4,9 +4,29 @@
 ## Install Nodejs
 ## Create Project
 ## Install Packages
-## Create a Simple Express Server
 
+```Javascript
+npm install sequelize
+npm install express
+npm install nodemon
+```
+## Create a Simple Express Server
+This is the simple express application.
+
+```
+import app from "./src/app";
+const port = 8000;
+app.get("/api", (req, res) => {
+  res.send("App is running");
+});
+app.listen(port, () => {
+  console.log(`Server is running on http://localhost:${port}`);
+});
+
+```
 # Folder Structure & File Structure
+
+## 
 
 ## Server.ts
 ```Javascript
