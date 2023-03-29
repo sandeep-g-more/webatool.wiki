@@ -663,6 +663,13 @@ export default UserModel;
 
 ## AuthServices.js
 
+- import the UserModel and bcrypt.
+- Initialize the class named as AuthServices declare the asynchronous method known as signUp(). with source as parameter.
+- destructure the source object.
+- return the create method after implementing it on UserModel.
+- while using the create method pass **password** with bcrypt implementation so that it get hashed while storing in the database.
+- export the services by creating the instance of the class by using **new** keyword to the class.
+
 ```Javascript
 import UserModel from "../users/UserModel";
 import bcrypt from "bcrypt";
@@ -685,6 +692,21 @@ export default new AuthServices();
 ```
 
 ## AuthController.js
+
+- import jwt
+- import UserModel from user feature.
+- import AuthServices
+- Initialize AuthController class with two synchronous method such as **signUp** **signIn**.
+- **signUp** take the data from the req.body pass it in to the try/catch AuthServices.signUp( req.body) method.
+- **signIn** take the email and password from the req.body.
+- use **findOne** method on the UserModel by using the _email_ to check whether the account credentials are present or not.
+- If found fetch it and store in the variable called as **user**. If not send an error message.
+- remember we have created in UserModel as prototype function known as comparePassword().
+- implement that method pass the user entered password as second parameter.
+- It will validate the password and returns if the entered password is correct or not.
+- Now Generate the token by using **jwt** static method known as jwt.sign().
+- In this it take firs parameter as data,keyword(such as top_secrete),next an object such expires in.
+- Then return the response with the object **message**, **data**,**success**.
 
 ```Javascript
 import jwt from "jsonwebtoken";
@@ -741,6 +763,12 @@ export class AuthController {
 
 ## AuthRoute.js
 
+- import the express
+- import AuthController
+- create the instance of the static method of the express.Router() called as authRoutes.
+- create the instance of the AuthController.
+- Initialize the http method **POST** to the route instance for both signUp and signIn.
+
 ```JavaScript
 import express from "express";
 import { AuthController } from "./AuthController";
@@ -791,6 +819,11 @@ export default new App().app;
 
 ## Server.ts
 
+- It is the main file to the run the server.
+- import the app.
+- declare the variable PORT and initialize with any four digit number.
+- Then use the **listen** method to the run the server on the declared port.
+
 ```Javascript
 import app from "./src/app";
 
@@ -803,4 +836,24 @@ app.get("/api", (req, res) => {
 app.listen(port, () => {
   console.log(`Server is running on http://localhost:${port}`);
 });
+```
+
+# tsConfig.json
+
+- create the above file globally in the folder.
+- This is the typescript setup.
+
+```Javascript
+{
+    "compilerOptions": {
+      "target": "es5",
+      "module": "commonjs",
+      // "strict": true,
+      "esModuleInterop": true,
+      "forceConsistentCasingInFileNames": true,
+      "skipLibCheck": true,
+      "outDir": "dist",
+      "sourceMap": true
+    }
+  }
 ```
