@@ -130,6 +130,8 @@ synDb();
 export default sequelize;
 ```
 
+# scans
+
 ## scanModel.ts
 
 - Now import the sequelize from **db.js**.
@@ -141,6 +143,9 @@ export default sequelize;
 - create row named **url** it will synchronize with database =.
 - Note:- while using the sequelize model to connect with database. After declaring and initializing the row.
 - it creates the **_id_** automatically while inserting the data.
+
+- We have discussed about the model before. So now create the our scan table Model named as **ScanModel**.
+- declare the **url** attribute and declare it's type.
 
 ```Javascript
 import { DataTypes } from "sequelize";
@@ -271,6 +276,7 @@ export default new ScanService();
 - **removeScan** in this handler we use try/catch method. it takes req and res as an parameter in which we take the id from the **req.params** now we check through the if condition whether it is the integer and whether it is non negative number.
 - After checking the integer type of the if we call **remove()** service method from the scanServices.js first we have to delete the record from the **_scanDetails_** table and then from the **_scan_** tables.
 - **getScansById** in this handler we use try/catch method. it takes req and res as an parameter in which we take the id from the **req.params** now we check through the if condition whether it is the integer and whether it is non negative number.Now we use **getById()** service method then pass the id and get the value from the table.
+
 ```Javascript
 import sequelize from "../db/db";
 import analyzeUrl from "../utils/analyzeUrl";
@@ -365,259 +371,22 @@ export class ScanController {
   }
 }
 
-
-
-
-```
-
-## Server.ts
-
--
-
-```Javascript
-import app from "./src/app";
-
-const port = 8000;
-
-app.get("/api", (req, res) => {
-  res.send("App is running");
-});
-
-app.listen(port, () => {
-  console.log(`Server is running on http://localhost:${port}`);
-});
-```
-
-## App.ts
-
-```Javascript
-import express from "express";
-import routes from "./routes";
-import cors from 'cors';
-class App {
-  myLogger(req, res, next) {
-    console.log("LOGGED");
-    next();
-  }
-  app = express();
-  constructor() {
-    this.app.use(express.json());
-    this.app.use(this.myLogger);
-    this.app.use(cors());
-    this.app.use("/api", routes);
-  }
-}
-
-export default new App().app;
 ```
 
 ## ScanRoutes.ts
--
-```Javascript
-import express from "express";
 
-import scanRoutes from "./scans/scanRoute";
-class Routes {
-  routes = express.Router();
-  constructor() {
-    this.routes.use("/", scanRoutes);
-  }
-}
-export default new Routes().routes;
-```
+- In this we declare the basic **\*http** methods of the Api such as **POST** **GET** **DELETE** **PATCH**.
+- import scanController which is the handler for different **http** methods.
+- import **verifyToken** model from the utils folder.
+- call the static route method of the express.
+- apply the **http** methods for the instance of static route method by passing the first parameter the path and second the scanController handler.
+- Actually it takes three parameters. first the **route**,second **middleware**,third **scanController**.
+- In the **POST** http method add the middleware which is initialize as the method of the **scanRoute** class. Initialize the middleware which was imported as **verifyToken**.
 
-# utils
-
-## analyzeURl.ts
-
-```Javascript code
-import puppeteer from "puppeteer";
-import { AxePuppeteer } from "@axe-core/puppeteer";
-
-const analyzeUrl = async (url) => {
-  const browser = await puppeteer.launch();
-  const page = await browser.newPage();
-  await page.setBypassCSP(true);
-  await page.goto(url);
-  const results = await new AxePuppeteer(page).analyze();
-  await page.close();
-  await browser.close();
-  return results;
-};
-
-export default analyzeUrl;
-
-```
-
-## middleware.ts
-
-```Javascript code
-import jwt from "jsonwebtoken";
-
-export function verifyToken(req: any, res: any, next) {
-  const token = req.headers?.authorization
-    ? req.headers?.authorization.replace("Bearer ", "")
-    : undefined;
-
-  console.log("token", token);
-  if (!token) {
-    return res.status(401).send({ code: "401", error: "Unauthorized User" });
-  }
-  try {
-    const decoded = jwt.verify(token, "top_secret");
-    req.user = decoded;
-  } catch (err) {
-    return res.status(401).send({ code: "401", error: "Unauthorized User" });
-  }
-  return next();
-}
-```
-
-
-## scanController.ts
-
-- This file is nothing but handlers of the services of the rest api.
-- now import the files which are given
-- for the rest not consider about the analyzeUrl and scanDetailService we will get to know about this further.
-- Now initiate the class named as ScanController.
-- now initiate the methods such as **getScans** **createScans** **removeScans** **getScansById**
-- initiate this methods **asynchronously** because we are calling the callback methods from scanServices.
-- getScans() it takes req,res as parameter req means request get from the client either through the medium of **body** **headers** .
-- res means response which we are sending the data to the client through api from the database.
-- **getScans()** declare the const result get the data in it through the callback method.
-- send the received data as response to the client.
-- **createScans** it takes the url from the body parameter.
-- Write the function asynchronously in **_try/catch_** block by using the **transaction** because for rollback and committing the script.
-- pass the url in the **scanService.create(url, trans)** save the data in the database.
-- pass the url in the imported function analyzer. For analyzing the Accessibility of the website. **analyzeUrl(url);**.
-- create the object named as source in which it includes the scanId and results.
-- We have to save the url id and it's accessibility result in another table called as **_scanDetails_**.
-- Pass this created object source in create scanDetails.service().
-- Now send the res.statusCode and res in the json formate to the client which includes the object of the message,success,data.
-- If any error failure occurs catch that in the catch block throw the error.
-- **removeScan** in this handler we use try/catch method. it takes req and res as an parameter in which we take the id from the **req.params** now we check through the if condition whether it is the integer and whether it is non negative number.
-- After checking the integer type of the if we call **remove()** service method from the scanServices.js first we have to delete the record from the **_scanDetails_** table and then from the **_scan_** tables.
-- **getScansById** in this handler we use try/catch method. it takes req and res as an parameter in which we take the id from the **req.params** now we check through the if condition whether it is the integer and whether it is non negative number.Now we use **getById()** service method then pass the id and get the value from the table.
-
-```Javascript
-import sequelize from "../db/db";
-import analyzeUrl from "../utils/analyzeUrl";
-import scanService from "./scanService";
-import scanDetailService from "../scanDetails/scanDetailService";
-
-export class ScanController {
-  //  private scanService = new ScanService();
-  //  private scanDetailService = new ScanDetailService();
-
-  async getScans(req, res) {
-    const result = await scanService.getAll(req.body);
-    res.send(result);
-  }
-
-  async createScans(req, res) {
-    const { url } = req.body;
-    try {
-      await sequelize.transaction(async (trans) => {
-        const scanRow = await scanService.create(url, trans) as any;
-        const results = await analyzeUrl(url);
-        const source = { scanId: scanRow?.id, results: results };
-        // scanDetails
-        await scanDetailService.create(source, trans);
-        res.status(201);
-        res.json({
-          success: true,
-          data: { scanId: scanRow.id },
-          message: "Created successfully",
-        });
-      });
-    } catch (error) {
-      res.status(404).json({
-        success: false,
-        error: error.message,
-      });
-    }
-  }
-  async removeScans(req, res) {
-    const { id } = req.params;
-    // Ensure a URL was provided.
-    if (!Number.isInteger(Number(id))) {
-      res.status(404);
-      res.json({ success: false, error: "Id is not valid" });
-      return;
-    }
-    try {
-      // scandetails
-      await scanDetailService.remove(id);
-      await scanService.remove(id);
-      res.sendStatus(204);
-      // res.json({ success: true, message: "Deleted Successfully" });
-    } catch (error) {
-      res.status(404).json({
-        success: false,
-        error: error.message,
-      });
-    }
-  }
-  // async function updateScans(req, res) {
-  //   const result = await update(req.params.id, req?.body?.url);
-  //   res.send(result);
-  // }
-  async getScansById(req, res) {
-    const { id } = req.params;
-    // Ensure a URL was provided.
-    if (!Number.isInteger(Number(id))) {
-      res.status(404);
-      res.json({ success: false, error: "Id is not valid" });
-      return;
-    }
-    try {
-      const result = await scanService.getById(id);
-      if (result === null) {
-        res
-          .status(404)
-          .json({ success: true, error: "Scan records not found" });
-        return;
-      }
-      res.status(200);
-      res.json({
-        success: true,
-        data: result,
-        message: "fetched Successfully",
-      });
-    } catch (error) {
-      res.status(404).json({
-        success: false,
-        error: error.message,
-      });
-    }
-  }
-}
-
-```
-
-## scanModel.ts
-
-- We have discussed about the model before. So now create the our scan table Model named as **ScanModel**.
-- declare the **url** attribute and declare it's type.
-
-```Javascript
-import { DataTypes } from "sequelize";
-import sequelize from "../db/db";
-
-// By using define()
-const ScanModel = sequelize.define("Scans", {
-  // Model attributes are defined here
-  url: {
-    type: DataTypes.STRING,
-    allowNull: false,
-  },
-});
-
-export default ScanModel;
-
-```
-
-## scanRoute.ts
+- In the **POST** http method add the middleware which is initialize as the method of the **scanRoute** class. The method is known as **ValidUrl**.
+- In this check it just checks whether the entered url in is valid url or not.
+- To check this validUrl we take the **URL** from the req.body initialize the try/catch method.
+- Pass the url in NEW URL(**req.body.url**) it will validate whether it is URL
 
 ```Javascript
 import express from "express";
@@ -629,6 +398,7 @@ class ScanRouter {
   scanRoutes = express.Router();
   constructor() {
     this.scanRoutes.post("/scans", verifyToken, this.scanController.getScans);
+
     this.scanRoutes.post(
       "/scans/new",
       this.validUrl,
@@ -663,85 +433,71 @@ class ScanRouter {
   }
 }
 export default new ScanRouter().scanRoutes;
+```
+
+# utils
+
+## analyzeURl.ts
+
+- AnalyzeUrl feature we use as for the middleware in the http method.
+- In this AnalyzeUrl we use **AxeCore** and **AxePuppeteer**.
+- This library analyzes the **Accessibility** of the url.
+- After analyzing it returns the result.
+
+```Javascript code
+import puppeteer from "puppeteer";
+import { AxePuppeteer } from "@axe-core/puppeteer";
+
+const analyzeUrl = async (url) => {
+  const browser = await puppeteer.launch();
+  const page = await browser.newPage();
+  await page.setBypassCSP(true);
+  await page.goto(url);
+  const results = await new AxePuppeteer(page).analyze();
+  await page.close();
+  await browser.close();
+  return results;
+};
+
+export default analyzeUrl;
 
 ```
 
-## scanService.ts
+## middleware.ts
 
-```Javascript
-import ScanModel from './scanModel'
+- **_verifyToken_** it takes request and response parameters.
+- -Take the token from the req.headers.authorization
+- Token will be received with **Bearer** formate.
+- now remove the Bearer from the received token by using replace method to the string token.
+- After receiving that token verify it with **jwt.verify** static method.
+- Pass that token with second parameter as **top_secrete**.
+-
 
-const paginate = (query, { page, pageSize }) => {
-  const offset = page * pageSize;
-  const limit = pageSize;
+```Javascript code
+import jwt from "jsonwebtoken";
 
-  return {
-    ...query,
-    offset,
-    limit,
-  };
-};
+export function verifyToken(req: any, res: any, next) {
+  const token = req.headers?.authorization
+    ? req.headers?.authorization.replace("Bearer ", "")
+    : undefined;
 
-class ScanService {
-  // instance method used with creating instance of class
-  async getById(id: Number) {
-    return await ScanModel.findByPk(Number(id), {
-      include: ["ScanDetails"],
-    });
+  if (!token) {
+    return res.status(401).send({ code: "401", error: "Unauthorized User" });
   }
-
-  async getAll(inputs: any) {
-    // console.log('inputs', inputs)
-    const { page, pageSize, search, field, sort } = inputs;
-    let query: any;
-    if (search) {
-      query = {
-        where: { url: search },
-        offset: page,
-        limit: pageSize,
-        order: [[field, sort]],
-      }
-    } else {
-      query = {
-        offset: page,
-        limit: pageSize,
-        order: [[field, sort]],
-      };
-    }
-
-    console.log('page, pageSize', page, pageSize, search)
-    return await ScanModel.findAndCountAll(query);
+  try {
+    const decoded = jwt.verify(token, "top_secret");
+    req.user = decoded;
+  } catch (err) {
+    return res.status(401).send({ code: "401", error: "Unauthorized User" });
   }
-
-  async remove(id: Number) {
-    return await ScanModel.destroy({
-      where: {
-        id: id,
-      },
-    });
-  }
-
-  async update(id: Number, url: any) {
-    return await ScanModel.update(
-      { url: url },
-      {
-        where: {
-          id: id,
-        },
-      }
-    );
-  }
-
-  async create(url: any, trans: any) {
-    return await ScanModel.create({ url: url }, { transaction: trans });
-  }
+  return next();
 }
-
-export default new ScanService();
-
 ```
 
 # scanDetails
+
+- This is the table which is created in the database which stores the scanId and result of Accessibility of the url.
+-
 
 ## scanDetailModel.ts
 
@@ -832,4 +588,45 @@ class ScanDetailService {
 
 export default new ScanDetailService;
 
+```
+
+## Server.ts
+
+-
+
+```Javascript
+import app from "./src/app";
+
+const port = 8000;
+
+app.get("/api", (req, res) => {
+  res.send("App is running");
+});
+
+app.listen(port, () => {
+  console.log(`Server is running on http://localhost:${port}`);
+});
+```
+
+## App.ts
+
+```Javascript
+import express from "express";
+import routes from "./routes";
+import cors from 'cors';
+class App {
+  myLogger(req, res, next) {
+    console.log("LOGGED");
+    next();
+  }
+  app = express();
+  constructor() {
+    this.app.use(express.json());
+    this.app.use(this.myLogger);
+    this.app.use(cors());
+    this.app.use("/api", routes);
+  }
+}
+
+export default new App().app;
 ```
