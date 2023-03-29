@@ -55,3 +55,7 @@
 # ContextState.js
 
 # App.js
+
+> Let's see how we used react js as our frontend framework for our project.
+> We will go by the above folder structure
+
