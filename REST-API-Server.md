@@ -611,6 +611,153 @@ export default new Routes().routes;
 
 ```
 
+# Auth
+
+- This feature is used for authentication.
+- for this create the authentication model called as UserModel.js
+
+## UserModel.js
+
+- create the schema for storing the authentication.
+- create Model attribute such as _email_,_firstName_,_last Name_,_password_,_allowExtraEmails_.
+- Now,By using the prototype for the model.
+- Initialize an asynchronous function named as comparePassword with password as an argument.'
+- use **bcrypt** static method known as compare().
+- pass the first parameter as password model attribute. second as the argument which is passed to the function
+- export the UserModel.
+
+```Javascript
+import sequelize from "../db/db";
+import { DataTypes } from "sequelize";
+import bcrypt from "bcrypt";
+
+const UserModel = sequelize.define("User", {
+  firstName: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  lastName: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  email: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  password: {
+    type: DataTypes.STRING,
+    allowNull: false,
+  },
+  allowExtraEmails: {
+    type: DataTypes.BOOLEAN,
+    allowNull: true,
+  },
+});
+
+UserModel.prototype.comparePassword = async function (password) {
+  return await bcrypt.compare(password, this.password);
+};
+export default UserModel;
+
+```
+
+## AuthServices.js
+
+```Javascript
+import UserModel from "../users/UserModel";
+import bcrypt from "bcrypt";
+
+class AuthServices {
+  async signup(source: any) {
+    const { firstName, lastName, email, password, allowExtraEmails } = source;
+    return await UserModel.create({
+      firstName,
+      lastName,
+      email,
+      password: bcrypt.hashSync(password, 10),
+      allowExtraEmails,
+    });
+  }
+}
+
+export default new AuthServices();
+
+```
+
+## AuthController.js
+
+```Javascript
+import jwt from "jsonwebtoken";
+import UserModel from "../users/UserModel";
+import AuthServices from "./AuthServices";
+
+export class AuthController {
+  async signup(req: any, res: any) {
+    try {
+      AuthServices.signup(req.body);
+      return await res.send({
+        success: true,
+        data: null,
+        message: "Created successfully",
+      });
+    } catch (error) {
+      return res.send({ error });
+    }
+  }
+
+  async signIn(req: any, res: any, next: any) {
+    const { email, password } = req.body;
+    try {
+      const user: any = await UserModel.findOne({ where: { email: email } });
+      if (!user) {
+        return res.status(404).send({
+          success: false,
+          message: "User not found",
+        });
+      }
+      const validate = await user.comparePassword(password, user.password);
+
+      if (!validate) {
+        return res.status(404).send({
+          success: false,
+          message: "Username or password doest not match",
+        });
+      }
+      const token = jwt.sign({ email, password }, "top_secret", {
+        expiresIn: "5h",
+      });
+      return res.send({
+        success: true,
+        data: { token: token },
+        message: "Sign in successfully",
+      });
+    } catch (error) {
+      return res.send({ error });
+    }
+  }
+}
+
+```
+
+## AuthRoute.js
+
+```JavaScript
+import express from "express";
+import { AuthController } from "./AuthController";
+
+class AuthRouter {
+  authRoutes = express.Router();
+  authController = new AuthController();
+  constructor() {
+    this.authRoutes.post("/user/signup", this.authController.signup);
+    this.authRoutes.post("/user/signin", this.authController.signIn);
+  }
+}
+
+export default new AuthRouter().authRoutes;
+
+```
+
 ## App.ts
 
 - import the cors
