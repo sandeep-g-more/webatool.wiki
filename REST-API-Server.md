@@ -496,8 +496,11 @@ export function verifyToken(req: any, res: any, next) {
 
 # scanDetails
 
-- This is the table which is created in the database which stores the scanId and result of Accessibility of the url.
--
+- import scanModel from the scan features.
+- This is the table which is created in the database which stores the scanId (which is the foreign key),isRescan and result of Accessibility of the url.
+- Same as the scanModel create the scanDetail Model.
+- Now use the Associations for this both models.
+- check the Associations such as scanModel.hasMany(scanDetailModel)
 
 ## scanDetailModel.ts
 
@@ -528,6 +531,13 @@ export default scanDetailModel;
 ```
 
 ## scanDetailService.ts
+
+- Same as the scanModelService initialize different methods such as update,getById,create and remove
+- This is services are created as the methods of the class **ScanDetailService**.
+- **update** is used for updating the Accessibility results.
+- **remove** is used for removing the record from the table.
+- **create** is used for creating the scanId and scanDetails.
+- **getByScanId** is used for getting the particular record from the scanDetails table.
 
 ```Javascript
 import scanDetailModel from "./scanDetailModel";
@@ -571,44 +581,45 @@ class ScanDetailService {
   }
 }
 
-/* Region not need now
-
-// async function getAll() {
-//   return await scanDetailModel.findAll();
-// }
-
-// async function getById(id) {
-//   return await scanDetailModel.findAll({
-//     where: {
-//       id: id,
-//     },
-//   });
-// }
-*/
 
 export default new ScanDetailService;
 
 ```
 
-## Server.ts
+# routes.js
 
--
+- This is the main routes for all the subRoutes of the Models.
+- import the scanRoutes and authRoutes.
+- Then use static route method.
+- By using the **use** as the middleware route the scanRoutes and authRoutes.
+- use the '/' for the default route root route for the both routes.
 
-```Javascript
-import app from "./src/app";
+```JavaScript
+import express from "express";
 
-const port = 8000;
+import scanRoutes from "./scans/scanRoute";
+import authRoutes from "./auth/AuthRoute";
 
-app.get("/api", (req, res) => {
-  res.send("App is running");
-});
+class Routes {
+  routes = express.Router();
+  constructor() {
+    this.routes.use("/", scanRoutes);
+    this.routes.use("/", authRoutes);
+  }
+}
+export default new Routes().routes;
 
-app.listen(port, () => {
-  console.log(`Server is running on http://localhost:${port}`);
-});
 ```
 
 ## App.ts
+
+- import the cors
+- import the routes from the route feature.
+- create the instance of the express call it is as **app**.
+- In this we implement _use_ middleware of the express.
+- first we convert the file into the json by using express.json().
+- express.json() parses incoming requests with JSON payloads and is based on body-parser.
+- Apply middleware for cors() and routes as well
 
 ```Javascript
 import express from "express";
@@ -629,4 +640,20 @@ class App {
 }
 
 export default new App().app;
+```
+
+## Server.ts
+
+```Javascript
+import app from "./src/app";
+
+const port = 8000;
+
+app.get("/api", (req, res) => {
+  res.send("App is running");
+});
+
+app.listen(port, () => {
+  console.log(`Server is running on http://localhost:${port}`);
+});
 ```
