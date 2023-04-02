@@ -4,7 +4,7 @@
 
 ## Install Nodejs
 
-```
+```Bash
 https://nodejs.org/en/download
 ```
 
@@ -14,19 +14,9 @@ https://nodejs.org/en/download
 - open the subfolder in the vs code.
 - create the folder according to the subdivision.
 
-### Scans
-
-### scansDetails
-
-### utils
-
-### db
-
-### userModel
-
 ## Install Packages
 
-```Javascript
+```Bash
 npm install sequelize
 npm install express
 npm install nodemon
@@ -63,13 +53,7 @@ app.listen(port, () => {
 - utils
 - db
 
-# db
-
-## db.js file
-
-## db.ts
-
-### What is Sequelize.js
+## What is Sequelize.js
 
 - Sequelize is promise based node js ORM (object-relational-Mapper) tool which helps to work with relational databases such as MySql,Postgresql etc.
 
@@ -80,7 +64,7 @@ app.listen(port, () => {
 
 ```Javascript
 import { Sequelize } from "sequelize";
-
+// In new Sequelize parameter enter your database configuration data new Sequelize('database', 'username', 'password',{})
 const sequelize = new Sequelize("rapdb", "appdev", "dev123", {
   host: "localhost",
   dialect: "mysql",
@@ -140,7 +124,7 @@ export default sequelize;
 ### What is the Model ?
 
 - A model is an abstraction that represents the table in your database. It tells several things about the entity it represents, such as the name of the table in the database and which column it has(and their data types)
-- create row named **url** it will synchronize with database =.
+- create row named **url** it will synchronize with database .
 - Note:- while using the sequelize model to connect with database. After declaring and initializing the row.
 - it creates the **_id_** automatically while inserting the data.
 
@@ -167,21 +151,12 @@ export default ScanModel;
 ## scanServices.ts
 
 - Import the created scanModel in the scanServices.js
-- create the **class** named **ScanService** then create the required methods.
-- The methods are **_getById(),getAll(),remove(),update(),create()_**.
-- initiate the methods **asynchronously**.
-- asynchronously because the sequelize methods such as **findByPk** etc are callback function.
-- So this is why we have to use asynchronous function.
-- **getById()** in this we have to find particular record from the database through api. so we use include:[].
-- **getAll()** in this we get all the records. By using **find()**
-- **remove** by using this method we delete the records from the database by using **destroy()**
-- **update()** by using this method we can update the records from the database by using **update()**
-- **create()** by using this method we create the records to the database.
-- create the instance of the class by declaring **new** to the class.
+
+```JavaScript
+import ScanModel from './scanModel'
+```
 
 ```Javascript
-import ScanModel from './scanModel'
-
 const paginate = (query, { page, pageSize }) => {
   const offset = page * pageSize;
   const limit = pageSize;
@@ -192,7 +167,16 @@ const paginate = (query, { page, pageSize }) => {
     limit,
   };
 };
+```
 
+- create the **class** named **ScanService** then create the required methods.
+- The methods are **_getById(),getAll(),remove(),update(),create()_**.
+- initiate the methods **asynchronously**.
+- asynchronously because the sequelize methods such as **findByPk** etc are callback function.
+- So this is why we have to use asynchronous function.
+- **getById()** in this we have to find particular record from the database through api. so we use include:[].
+
+```Javascript
 class ScanService {
   // instance method used with creating instance of class
   async getById(id: Number) {
@@ -200,7 +184,11 @@ class ScanService {
       include: ["ScanDetails"],
     });
   }
+```
 
+- **getAll()** in this we get all the records. By using **find()**.
+
+```JavaScript
   async getAll(inputs: any) {
     // console.log('inputs', inputs)
     const { page, pageSize, search, field, sort } = inputs;
@@ -223,29 +211,42 @@ class ScanService {
     console.log('page, pageSize', page, pageSize, search)
     return await ScanModel.findAndCountAll(query);
   }
+```
 
-  async remove(id: Number) {
-    return await ScanModel.destroy({
-      where: {
-        id: id,
-      },
-    });
-  }
+- **remove** by using this method we delete the records from the database by using **destroy()**.
 
-  async update(id: Number, url: any) {
-    return await ScanModel.update(
-      { url: url },
-      {
-        where: {
-          id: id,
-        },
-      }
-    );
-  }
+```Javascript
+async remove(id: Number) {
+return await ScanModel.destroy({
+where: {
+id: id,
+},
+});
+}
+```
 
-  async create(url: any, trans: any) {
-    return await ScanModel.create({ url: url }, { transaction: trans });
-  }
+- **update()** by using this method we can update the records from the database by using **update()**
+
+```Javascript
+async update(id: Number, url: any) {
+return await ScanModel.update(
+{ url: url },
+{
+where: {
+id: id,
+},
+}
+);
+}
+```
+
+- **create()** by using this method we create the records to the database.
+- create the instance of the class by declaring **new** to the class and export it.
+
+```Javascript
+async create(url: any, trans: any) {
+return await ScanModel.create({ url: url }, { transaction: trans });
+}
 }
 
 export default new ScanService();
@@ -254,16 +255,43 @@ export default new ScanService();
 
 ## scanController.ts
 
-- This file is nothing but handlers of the services of the rest api.
+js first we have to delete the record from the **_scanDetails_** table and then from the **_scan_** tables.
+
+- **getScansById** in this handler we use try/catch method. it takes req and res as an parameter in which we take the id from the **req.params** now we check through the if condition whether it is the integer and whether it is non negative number.Now we use **getById()** service method then pass the id and get the value from the table.
+
+- This are the handlers of the services of the rest api.
 - now import the files which are given
 - for the rest not consider about the analyzeUrl and scanDetailService we will get to know about this further.
+
+```Javascript
+import sequelize from "../db/db";
+import analyzeUrl from "../utils/analyzeUrl";
+import scanService from "./scanService";
+import scanDetailService from "../scanDetails/scanDetailService";
+```
+
 - Now initiate the class named as ScanController.
 - now initiate the methods such as **getScans** **createScans** **removeScans** **getScansById**
 - initiate this methods **asynchronously** because we are calling the callback methods from scanServices.
-- getScans() it takes req,res as parameter req means request get from the client either through the medium of **body** **headers** .
-- res means response which we are sending the data to the client through api from the database.
+- getScans() it takes req,res as parameter **res** means request get from the client either through the medium of **body** **headers** .
+
+```Javascript
+export class ScanController {
+  //  private scanService = new ScanService();
+  //  private scanDetailService = new ScanDetailService();
+```
+
+- **res** means response which we are sending the data to the client through api from the database.
 - **getScans()** declare the const result get the data in it through the callback method.
 - send the received data as response to the client.
+
+```Javascript
+  async getScans(req, res) {
+    const result = await scanService.getAll(req.body);
+    res.send(result);
+  }
+```
+
 - **createScans** it takes the url from the body parameter.
 - Write the function asynchronously in **_try/catch_** block by using the **transaction** because for rollback and committing the script.
 - pass the url in the **scanService.create(url, trans)** save the data in the database.
@@ -272,26 +300,8 @@ export default new ScanService();
 - We have to save the url id and it's accessibility result in another table called as **_scanDetails_**.
 - Pass this created object source in create scanDetails.service().
 - Now send the res.statusCode and res in the json formate to the client which includes the object of the message,success,data.
-- If any error failure occurs catch that in the catch block throw the error.
-- **removeScan** in this handler we use try/catch method. it takes req and res as an parameter in which we take the id from the **req.params** now we check through the if condition whether it is the integer and whether it is non negative number.
-- After checking the integer type of the if we call **remove()** service method from the scanServices.js first we have to delete the record from the **_scanDetails_** table and then from the **_scan_** tables.
-- **getScansById** in this handler we use try/catch method. it takes req and res as an parameter in which we take the id from the **req.params** now we check through the if condition whether it is the integer and whether it is non negative number.Now we use **getById()** service method then pass the id and get the value from the table.
 
 ```Javascript
-import sequelize from "../db/db";
-import analyzeUrl from "../utils/analyzeUrl";
-import scanService from "./scanService";
-import scanDetailService from "../scanDetails/scanDetailService";
-
-export class ScanController {
-  //  private scanService = new ScanService();
-  //  private scanDetailService = new ScanDetailService();
-
-  async getScans(req, res) {
-    const result = await scanService.getAll(req.body);
-    res.send(result);
-  }
-
   async createScans(req, res) {
     const { url } = req.body;
     try {
@@ -315,60 +325,75 @@ export class ScanController {
       });
     }
   }
-  async removeScans(req, res) {
-    const { id } = req.params;
-    // Ensure a URL was provided.
-    if (!Number.isInteger(Number(id))) {
-      res.status(404);
-      res.json({ success: false, error: "Id is not valid" });
+```
+
+- If any error failure occurs catch that in the catch block throw the error.
+- **removeScan** in this handler we use try/catch method. it takes req and res as an parameter in which we take the id from the **req.params** now we check through the if condition whether it is the integer and whether it is non negative number.
+- After checking the integer type of the if we call **remove()** service method from the scanServices.
+
+```Javascript
+async removeScans(req, res) {
+  const { id } = req.params;
+  // Ensure a URL was provided.
+  if (!Number.isInteger(Number(id))) {
+    res.status(404);
+    res.json({ success: false, error: "Id is not valid" });
+    return;
+  }
+  try {
+    // scandetails
+    await scanDetailService.remove(id);
+    await scanService.remove(id);
+    res.sendStatus(204);
+    // res.json({ success: true, message: "Deleted Successfully" });
+  } catch (error) {
+    res.status(404).json({
+      success: false,
+      error: error.message,
+    });
+  }
+}
+```
+
+- **getById** this method is for getting the specific record from the database.
+- Get the **id** from the req.params, check whether it is Integer or not.
+- After passing the Integer test, Pass that id integer value to the **getById(id)** .
+- if record is found it will return the value.If not it will throw an error.
+
+```Javascript
+// async function updateScans(req, res) {
+//   const result = await update(req.params.id, req?.body?.url);
+//   res.send(result);
+// }
+async getScansById(req, res) {
+  const { id } = req.params;
+  // Ensure a URL was provided.
+  if (!Number.isInteger(Number(id))) {
+    res.status(404);
+    res.json({ success: false, error: "Id is not valid" });
+    return;
+  }
+  try {
+    const result = await scanService.getById(id);
+    if (result === null) {
+      res
+        .status(404)
+        .json({ success: true, error: "Scan records not found" });
       return;
     }
-    try {
-      // scandetails
-      await scanDetailService.remove(id);
-      await scanService.remove(id);
-      res.sendStatus(204);
-      // res.json({ success: true, message: "Deleted Successfully" });
-    } catch (error) {
-      res.status(404).json({
-        success: false,
-        error: error.message,
-      });
-    }
+    res.status(200);
+    res.json({
+      success: true,
+      data: result,
+      message: "fetched Successfully",
+    });
+  } catch (error) {
+    res.status(404).json({
+      success: false,
+      error: error.message,
+    });
   }
-  // async function updateScans(req, res) {
-  //   const result = await update(req.params.id, req?.body?.url);
-  //   res.send(result);
-  // }
-  async getScansById(req, res) {
-    const { id } = req.params;
-    // Ensure a URL was provided.
-    if (!Number.isInteger(Number(id))) {
-      res.status(404);
-      res.json({ success: false, error: "Id is not valid" });
-      return;
-    }
-    try {
-      const result = await scanService.getById(id);
-      if (result === null) {
-        res
-          .status(404)
-          .json({ success: true, error: "Scan records not found" });
-        return;
-      }
-      res.status(200);
-      res.json({
-        success: true,
-        data: result,
-        message: "fetched Successfully",
-      });
-    } catch (error) {
-      res.status(404).json({
-        success: false,
-        error: error.message,
-      });
-    }
-  }
+}
 }
 
 ```
@@ -392,12 +417,14 @@ export class ScanController {
 import express from "express";
 import { verifyToken } from "../utils/middlewares";
 import { ScanController } from "./scanController";
+```
 
+```Javascript
 class ScanRouter {
-  scanController = new ScanController();
-  scanRoutes = express.Router();
-  constructor() {
-    this.scanRoutes.post("/scans", verifyToken, this.scanController.getScans);
+scanController = new ScanController();
+scanRoutes = express.Router();
+constructor() {
+this.scanRoutes.post("/scans", verifyToken, this.scanController.getScans);
 
     this.scanRoutes.post(
       "/scans/new",
@@ -410,29 +437,31 @@ class ScanRouter {
     // scanRoutes.put("/scans/:id", updateScans);
 
     this.scanRoutes.get("/scans/:id", this.scanController.getScansById);
-  }
 
-  validUrl(req: any, res: any, next: any) {
-    // Ensure a URL was provided.
-    const { url } = req.body;
-    console.log(req.body);
-    if (!url) {
-      res.status(404);
-      res.json({ success: false, error: "url is required" });
-      return;
-    }
-    // Ensure the URL is valid.
-    try {
-      new URL(url);
-    } catch (error) {
-      res.status(400);
-      res.json({ success: false, error: `Invalid URL` });
-      return;
-    }
-    next();
-  }
+}
+
+validUrl(req: any, res: any, next: any) {
+// Ensure a URL was provided.
+const { url } = req.body;
+console.log(req.body);
+if (!url) {
+res.status(404);
+res.json({ success: false, error: "url is required" });
+return;
+}
+// Ensure the URL is valid.
+try {
+new URL(url);
+} catch (error) {
+res.status(400);
+res.json({ success: false, error: `Invalid URL` });
+return;
+}
+next();
+}
 }
 export default new ScanRouter().scanRoutes;
+
 ```
 
 # utils
@@ -534,14 +563,14 @@ export default scanDetailModel;
 
 - Same as the scanModelService initialize different methods such as update,getById,create and remove
 - This is services are created as the methods of the class **ScanDetailService**.
-- **update** is used for updating the Accessibility results.
-- **remove** is used for removing the record from the table.
-- **create** is used for creating the scanId and scanDetails.
-- **getByScanId** is used for getting the particular record from the scanDetails table.
 
 ```Javascript
 import scanDetailModel from "./scanDetailModel";
+```
 
+- **update** is used for updating the Accessibility results.
+
+```JavaScript
 class ScanDetailService {
   async update(id:Number, results:any) {
     return await scanDetailModel.update(
@@ -551,37 +580,52 @@ class ScanDetailService {
       }
     );
   }
+```
 
-  async remove(scanId:any) {
-    return await scanDetailModel.destroy({
-      where: {
-        ScanId: scanId,
-      },
-    });
-  }
+- **remove** is used for removing the record from the table.
 
-  async create(source:any, trans:any) {
-    // here we get the parameter value as
-    // the source which is passed from the scanController module
-    return await scanDetailModel.create(
-      {
-        ScanId: source.scanId,
-        results: source.results,
-      },
-      { transaction: trans }
-    );
-  }
-
-  async getByScanId(scanId:any) {
-    return await scanDetailModel.findAll({
-      where: {
-        ScanId: scanId,
-      },
-    });
-  }
+```JavaScript
+async remove(scanId:any) {
+return await scanDetailModel.destroy({
+where: {
+ScanId: scanId,
+},
+});
 }
+```
 
+- **create** is used for creating the scanId and scanDetails.
 
+```JavaScript
+async create(source:any, trans:any) {
+// here we get the parameter value as
+// the source which is passed from the scanController module
+return await scanDetailModel.create(
+{
+ScanId: source.scanId,
+results: source.results,
+},
+{ transaction: trans }
+);
+}
+```
+
+- **getByScanId** is used for getting the particular record from the scanDetails table.
+
+```JavaScript
+async getByScanId(scanId:any) {
+return await scanDetailModel.findAll({
+where: {
+ScanId: scanId,
+},
+});
+}
+}
+```
+
+- export this class and it's method by creating it's instance by using **new** keyword while exporting.
+
+```JavaScript
 export default new ScanDetailService;
 
 ```
@@ -623,8 +667,6 @@ export default new Routes().routes;
 - Now,By using the prototype for the model.
 - Initialize an asynchronous function named as comparePassword with password as an argument.'
 - use **bcrypt** static method known as compare().
-- pass the first parameter as password model attribute. second as the argument which is passed to the function
-- export the UserModel.
 
 ```Javascript
 import sequelize from "../db/db";
@@ -653,7 +695,12 @@ const UserModel = sequelize.define("User", {
     allowNull: true,
   },
 });
+```
 
+- pass the first parameter as password model attribute. second as the argument which is passed to the function
+- export the UserModel.
+
+```Javascript
 UserModel.prototype.comparePassword = async function (password) {
   return await bcrypt.compare(password, this.password);
 };
@@ -698,15 +745,6 @@ export default new AuthServices();
 - import AuthServices
 - Initialize AuthController class with two synchronous method such as **signUp** **signIn**.
 - **signUp** take the data from the req.body pass it in to the try/catch AuthServices.signUp( req.body) method.
-- **signIn** take the email and password from the req.body.
-- use **findOne** method on the UserModel by using the _email_ to check whether the account credentials are present or not.
-- If found fetch it and store in the variable called as **user**. If not send an error message.
-- remember we have created in UserModel as prototype function known as comparePassword().
-- implement that method pass the user entered password as second parameter.
-- It will validate the password and returns if the entered password is correct or not.
-- Now Generate the token by using **jwt** static method known as jwt.sign().
-- In this it take firs parameter as data,keyword(such as top_secrete),next an object such expires in.
-- Then return the response with the object **message**, **data**,**success**.
 
 ```Javascript
 import jwt from "jsonwebtoken";
@@ -727,6 +765,15 @@ export class AuthController {
     }
   }
 
+```
+
+- **signIn** take the email and password from the req.body.
+- use **findOne** method on the UserModel by using the _email_ to check whether the account credentials are present or not.
+- If found fetch it and store in the variable called as **user**. If not send an error message.
+- remember we have created in UserModel as prototype function known as comparePassword().
+- implement that method pass the user entered password as second parameter.
+
+```Javascript
   async signIn(req: any, res: any, next: any) {
     const { email, password } = req.body;
     try {
@@ -739,6 +786,14 @@ export class AuthController {
       }
       const validate = await user.comparePassword(password, user.password);
 
+```
+
+- It will validate the password and returns if the entered password is correct or not.
+- Now Generate the token by using **jwt** static method known as jwt.sign().
+- In this it take firs parameter as data,keyword(such as top_secrete),next an object such expires in.
+- Then return the response with the object **message**, **data**,**success**.
+
+```JavaScript
       if (!validate) {
         return res.status(404).send({
           success: false,

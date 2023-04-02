@@ -2,68 +2,18 @@
 
 # installation
 
-```
+```Bash
 # npm install react-router-dom
 # npm install react-chartjs-2
 # npm install @mui/material
 # npm install @mui/x-data-grid-generator
 ```
 
-# Folder Structure of react application.
+# File Structure
 
-# Auth
+```Bash
 
-## SignUp.js
-
-# Component
-
-## Copyright
-
-## FormController
-
-# DashBoard
-
-## Dashboard
-
-## Layout.js
-
-## ListItems.js
-
-## Navbar.js
-
-# Home.js
-
-## AppInfo.js
-
-## Header.js
-
-## Home.js
-
-## Layout.js
-
-## Main.js
-
-## TestUrl.js
-
-# Scan
-
-## Chart.js
-
-## IssueDetails.js
-
-## newScans.js
-
-## ScanDetails.js
-
-## Scans.js
-
-# Utils
-
-## helper.js
-
-# ContextState.js
-
-# App.js
+```
 
 > Let's see how we have used react js as our frontend framework for our project.
 > We will go by the above folder structure
@@ -210,7 +160,7 @@ export default function Header() {
 
 ## AppInfo.js
 
-- In this component take two <Box><Box/> flied one for Mobile responsiveness and another for web responsiveness.
+- In this component take two <Box><Box/> sections one for Mobile responsiveness and another for web responsiveness.
 - In starting box tag implement **sx={{ display: { xs: "flex", md: "none" }}}** content inside this box will be displayed in mobile screens.
 - In another box tag implement **sx={{ display: { xs: "none", md: "flex" }}}** content inside this box will be displayed in larger screen.
 
@@ -281,7 +231,8 @@ export default function AppInfo() {
 
 ## TestUrl.js
 
-- Basically, what we are doing in this component is we are rendering the input box and button in input box url in send to analyzing the web accessibility.
+- Basically, what we are doing in this component is we are rendering the input box and button, in input box url is send to analyzing the web accessibility.
+- The purpose is to provides the form which
 - import the useState and useCallback from the react
 - import the useNavigate from react-router-dom because after the click of the we need to navigate to the dashboard.
 - import CircularProgress from "@mui/material/CircularProgress" for showing the circular process after onClick.
@@ -1154,7 +1105,9 @@ export default function ScanDetails() {
   sort: sortingModel.sort, inside the body by stringifying the data.
 - In headers section get the token.
 - Note this section of component should not be visible to unauthorized person.
--
+- Use <Layout><Layout/> which is parent component inside that use <container><container/> ,<Box><Box/>, then place the <FormController/>
+- Now map the **data** and load the data inside the <DataGrid/>
+- use ternary condition for displaying the data if data represent show the data if not show _show records not found_.
 
 ```JavaScript
 import React, { useState, useEffect, useCallback } from "react";
@@ -1331,5 +1284,167 @@ export default function ScanTable() {
     </Layout>
   );
 }
+
+```
+
+## newScans.js
+
+- This component let's see if we have scanned new url how we store that web accessibility of url in the table.
+- import the dateFormat from the utils/helper.js create the array of object named as **columns** same as we done previously
+- Get the rows as props and create the state **paginationModel** using _useState_.
+- render this all in the <DataGrid/>.
+
+```JavaScript
+import * as React from "react";
+import { DataGrid } from "@mui/x-data-grid";
+import { dateFormat } from "../utils/helper";
+import Link from "@mui/material/Link";
+
+const columns = [
+  { field: "url", headerName: "URL", flex: 1 },
+  {
+    field: "createdAt",
+    headerName: "CREATED DATE",
+    flex: 1,
+    valueGetter: (params) => dateFormat(params?.row?.createdAt),
+  },
+  {
+    field: "results",
+    headerName: "RESULTS",
+    flex: 1,
+    renderCell: (params) => (
+      <Link href={`/scans/${params?.row?.id}`}>View Details</Link>
+    ),
+  },
+];
+
+export default function DataTable(props) {
+  const { rows } = props;
+  const [paginationModel, setPaginationModel] = React.useState({
+    page: 0,
+    pageSize: 5,
+  });
+  return (
+    <div style={{ height: 400, width: "100%" }}>
+      <DataGrid
+        rows={rows}
+        columns={columns}
+        paginationModel={paginationModel}
+        onPaginationModelChange={setPaginationModel}
+        rowsPerPageOptions={[5]}
+      />
+    </div>
+  );
+}
+
+```
+
+## IssueDetails.js
+
+- import all the component which are given below.
+- extract **item** from the **useAppContext**.
+- During rendering apply parent component tag as <Layout><Layout/>.
+- Apply <Grid><Grid/> inside the <Grid><Grid/> apply **map()** on the **item** which was extracted from the **useAppContext**.
+- use <Accordion></Accordion> and <AccordionSummary> </AccordionSummary>.
+- use <Typography> <Typography/> to display various data inside the <Accordion></Accordion>.
+- Here,just go through it, it is simple.
+
+```JavaScript
+import React from "react";
+import Accordion from "@mui/material/Accordion";
+import AccordionSummary from "@mui/material/AccordionSummary";
+import AccordionDetails from "@mui/material/AccordionDetails";
+import Typography from "@mui/material/Typography";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import { useAppContext } from "../ContextState";
+import Layout from "../DashBoard/Layout";
+import Grid from "@mui/material/Grid";
+
+
+export default function IssueDetails() {
+  const { items } = useAppContext();
+
+  return (
+    <Layout>
+      <Grid container spacing={2}>
+        {items?.map((item) => {
+          return (
+            <Grid item xs={12} md={6} key={item?.id}>
+              <Accordion>
+                <AccordionSummary
+                  expandIcon={<ExpandMoreIcon />}
+                  aria-controls="panel1a-content"
+                  id="panel1a-header"
+                >
+                  <Typography>{item?.id}</Typography>
+                </AccordionSummary>
+                <AccordionDetails sx={{ ml: 0 }}>
+                  <Typography>
+                    <strong>Description:</strong> {item?.description}.
+                  </Typography>
+                  <Typography>
+                    <strong>Help:</strong> {item?.help}.
+                  </Typography>
+                  <Typography>
+                    <strong>HelpUrl:</strong>{" "}
+                    <a href={item?.helpUrl} target="_blank" rel="noreferrer">
+                      Click Here
+                    </a>
+                  </Typography>
+                  <Typography>
+                    <strong>Impact:</strong> {item?.impact}.
+                  </Typography>
+                </AccordionDetails>
+              </Accordion>
+
+            </Grid>
+          );
+        })}
+      </Grid>
+    </Layout>
+  );
+}
+
+```
+
+# Utils
+
+## helper.js
+
+- This Component is the
+
+```JavaScript
+export function dateFormat(date) {
+  const newDate = new Date(date);
+  const monthNames = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
+  const day = newDate.getDate();
+  const monthIndex = newDate.getMonth();
+  const monthName = monthNames[monthIndex];
+  const year = newDate.getFullYear();
+  return `${day} ${monthName} ${year}`;
+}
+
+export  function validUrl(inputUrl){
+  try {
+    new URL(inputUrl);
+    return true;
+  } catch (error) {
+    return false;
+  }
+};
+
 
 ```
