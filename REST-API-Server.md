@@ -48,10 +48,36 @@ app.listen(port, () => {
 
 - Mainly four folder are created as per requirement they are:-
 
-- Scan
-- ScanDetails
-- utils
-- db
+```Bash
+db/
+  db.ts
+
+scans/
+  scansModel.ts
+  scanServices.ts
+  scanController.ts
+  scanRoute.ts
+
+scanDetails/
+   scanDetailsModel.ts
+   scanDetailServices.ts
+
+utils/
+   analyzerUrl.ts
+   middleware.ts
+
+auth/
+   AuthController.ts
+   AuthRoutes.ts
+   AuthService.ts
+
+Users/
+   userModel.ts
+
+app.ts
+server.ts
+
+```
 
 ## What is Sequelize.js
 

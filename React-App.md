@@ -3,16 +3,52 @@
 # installation
 
 ```Bash
-# npm install react-router-dom
-# npm install react-chartjs-2
-# npm install @mui/material
-# npm install @mui/x-data-grid-generator
+npm install react-router-dom
+npm install react-chartjs-2
+npm install @mui/material
+npm install @mui/x-data-grid-generator
 ```
 
 # File Structure
 
 ```Bash
+Home/
+  Header.js
+  AppInfo.js
+  Home.js
+  Layout.js
+  Main.js
+  TestUrl.js
+  VisualSection.js
 
+DashBoard/
+  Dashboard.js
+  Layout.js
+  ListItems.js
+  Navbar.js
+
+
+Scan/
+  Chart.js
+  IssueDetails.js
+  newScans.js
+  ScansDetails.js
+  Scans.js
+
+utils/
+  helper.js
+
+Component/
+  Copy/
+   index.js
+  Forms/
+   index.js
+
+Auth/
+  signup.
+
+ContextState.js
+App.js
 ```
 
 > Let's see how we have used react js as our frontend framework for our project.
@@ -22,14 +58,8 @@
 
 ## Header.js
 
-- This component is for navbar section of our home page.
-- Initialize the array of object with two properties i.e name and link.
-- Name which displays on the Navbar and link to navigate.
-- Here we have created three component in this component.This components are **HeaderMobile**,**HeaderWeb()** and **Header()**.
-- Code for the **HeaderMobile** and **HeaderWeb()** are same, two components are there because for the responsiveness.
-- **HeaderMobile** is for mobile page in this we use menu tab. For this initialize the state with useState with the state named as _anchorElNav_.
-- Initialize two handler function **handleOpenNavMenu** for opening the menu bar and **handleCloseNavMenu** for closing the menu bar.
-- **handleOpenNavMenu** map the Initialized array into <IconButton><IconButton/> of <MenuIcon/> the navbar item such as Docs,DashBoard,login button will be mapped inside the Menu tab button.
+- This component represents the header of our Home page.
+- In which it includes Logo name and the list of the elements such as **dashboard** **login** **docs** which are the navigating list element.
 
 ```JavaScript
 import * as React from "react";
@@ -160,9 +190,7 @@ export default function Header() {
 
 ## AppInfo.js
 
-- In this component take two <Box><Box/> sections one for Mobile responsiveness and another for web responsiveness.
-- In starting box tag implement **sx={{ display: { xs: "flex", md: "none" }}}** content inside this box will be displayed in mobile screens.
-- In another box tag implement **sx={{ display: { xs: "none", md: "flex" }}}** content inside this box will be displayed in larger screen.
+- The component represents the plain text which gives brief idea about our application.
 
 ```JavaScript
 import React from "react";
@@ -231,16 +259,9 @@ export default function AppInfo() {
 
 ## TestUrl.js
 
-- Basically, what we are doing in this component is we are rendering the input box and button, in input box url is send to analyzing the web accessibility.
-- The purpose is to provides the form which
-- import the useState and useCallback from the react
-- import the useNavigate from react-router-dom because after the click of the we need to navigate to the dashboard.
-- import CircularProgress from "@mui/material/CircularProgress" for showing the circular process after onClick.
-- create two states **url** and **loading** using the useState..
-- create the function using useCallBack() setLoading(true) and use fetch method to fetch the api and use method:"POST" for posting the url by stringyfying the url.
-- after posting fetch data from the api set that into the setUrl(data) use if/else condition if data is not present throw an error. if data is present then navigate to the dashboard.
-- set the condition for the **CircularProgress** to display. The condition is is the loading state is true then load the **CircularProgress**.
--
+- This component represents the input box which accepts the url from the user for analyzing purpose.
+- Circular progress icon get displayed until the web accessibility is under the process.
+- After the completion of analysis of the url is navigates to the Dashboard section where the issues of the url are shown.
 
 ```JavaScript
 import React, { useCallback, useState } from "react";
@@ -343,10 +364,7 @@ export default function TestUrl(props) {
 
 ## VisualSection.js
 
-- We use here grid layer for partitioning the two components in two section using grid system.
-- In one section inside the <Typography><Typography/> print the visual Analytics Reports.
-- In another section import the image using <img/> tag note load the image lazyly by using **loading="lazy"** inside the <Img/>.
-- export this component.
+- This section of the component gives the visual representation of the application.
 
 ```JavaScript
 import React from "react";
@@ -423,18 +441,8 @@ export default function VisualSection() {
 
 ## Main.js
 
-- import all the previous components of the **Home** features inside this component.
-- NOw arrange the component as per the requirement.
-- Don't import the Header section for now we will deal that with later.
-- set the state using useState name the state as **error**. This error will be used for the <TestUrl/> section we will pass this setState function as props to the testurl component.
-- create two boxes one inside one, On inside box set the display as flex and flexDirection as column.
-- load the component as the order <ToolInfo />,<TestUrl setError={setError} /> and <VisualSection />.
-- now it's time for showing for the popup message if the input box is field with in invalid url or if it is empty.
-- We use the **forwardRef** concept of the react. which is use to pass the ref to it's child component.
-- We create the **forwardRef** function name **Alert**.
-- call the function as the component inside the Snackbar component.Snackbar provide brief notifications.
-- SnackBar are also known as toast.
-- export main() component.
+- Some users intentionally or unintentionally passes invalid url or some kind of string to the input box.
+- So rather than hitting the wrong data to the database we can just verify there whether it is valid url or not.
 
 ```JavaScript
 import React, { useState } from "react";
@@ -507,8 +515,7 @@ export default function Layout({ children }) {
 ### Home.js
 
 - import given components.
-- Here we take the container and we render the <Main/> component which is passed as the children to the layout.js
-- below that put your copyright in the <Typography><Typography/>
+- all the child components are brought in this component so that we can export our home page feature bunch in single component to app.js
 
 ```JavaScript
 import React from "react";
@@ -543,14 +550,7 @@ Here we finished the Home page component features
 
 ## Navbar.js
 
-- This component is the Navbar of the Dashboard.
-- import the AppBar,Toolbar and Typography.
-- implement the AppBar which is the navbar component of React Mui.
-- after the AppBar implement ToolBar.
-- Inside the <ToolBar> apply the <Typography><Typography/> to display the WEbAtool.
-- provide the href for the navigation purpose.
-- onClicking on the WEbAtool typography you navigate to the Home page.
-- export this component.
+- This component represent the Header of our DashBoard.
 
 ```JavaScript
 import * as React from "react";
@@ -583,17 +583,9 @@ export default function DashBoardNavBar() {
 
 ## ListItems.js
 
-- This component is consists of dashboard icon dashboard name and navigating system attached to it.
-- create variable **listConfig** array of object with the entities of path,name and color.
-- create the constant variable named as color.
-- create the function named as **GetIcons** in which we use switch statement to display the icon on the dashboard.
-- pass the **name** as the parameter to the function as well as for the switch function.
-- Now inside the <ListItems> component.
-- Use <List><List/> as the parent component. Now apply the map() to the declared array **listConfig**.
-- In the return method of the map() implement <ListItemButton><ListItemButton/> with href={item?.path} and key={item?.name}.
-- Inside the <ListItemButton> render <ListItemIcon><ListItemIcon/> inside that render **GetIcons** function by passing {item?name}
-  as the argument.
-- Here covered the left side icons in dashboard with navigation.
+- On the left side of the dashboard page we represent three list icons with there name.
+- ListItem such as **DashBoard** **newScans** **Scans**.
+- This ListItems are Navigatable.
 
 ```JavaScript
 import * as React from "react";
@@ -760,17 +752,6 @@ export default Layout;
 - create the context using **AppContext**.
 - create the custom context named as **AppContextWrapper**.
 - Apply useReducer() for management of states.
-- use Local storage for storing the data because it helps to retrieve the data after refresh.
-- initialize a function by using React.useCallback hook passing items as an argument to set the values inside the local storage using the Json.stringify() method.
-- Initialize a function by using React.useCallback hook passing to remove the value from the local storage.
-- Initialize the function by using React.useCallback hook for authentication purpose as the **token** as parameter.
-  call document.cookie=``.
-- Initialize the function for getToken();
-- Initialize the function for logOut by using React.useCallBack();
-- Now just create the function to check whether it is **isAuthenticated**.
-- Now by the help of useEffect load the data which is saved in local storage data.
-- By using <AppContext.provider> provide the methods inside the **value={{}}** which where declared <AppContext.provider>.
-- export AppContextWrapper, useAppContext.
 
 ```JavaScript
 import React, { createContext, useContext, useReducer } from "react";
@@ -784,20 +765,41 @@ const AppContextWrapper = ({ children }) => {
 
   const [state, dispatch] = useReducer(reducer, {});
 
+```
+
+- use Local storage for storing the data because it helps to retrieve the data after refresh.
+- initialize a function by using React.useCallback hook passing items as an argument to set the values inside the local storage using the Json.stringify() method.
+
+```JavaScript
   const addItem = React.useCallback((item) => {
     localStorage.setItem("sections", JSON.stringify(item));
     dispatch(item);
   }, []);
 
+```
+
+- Initialize a function by using React.useCallback hook passing to remove the value from the local storage.
+- Initialize the function for getToken();
+
+```JavaScript
   const removeItem = React.useCallback(() => {
     localStorage.setItem("sections", JSON.stringify([]));
     dispatch([]);
   }, []);
 
+```
+
+```JavaScript
   const Authenticate = React.useCallback((token) => {
     document.cookie = `token=${token}; SameSite=None; Secure`;
   }, []);
 
+```
+
+- Initialize the function by using React.useCallback hook for authentication purpose as the **token** as parameter.
+  call document.cookie=``.
+
+```JavaScript
   const getToken = () => {
     return document.cookie
       .split("; ")
@@ -805,10 +807,19 @@ const AppContextWrapper = ({ children }) => {
       ?.split("=")[1];
   };
 
+```
+
+```JavaScript
   const logOut = React.useCallback(() => {
     document.cookie = `token=${""}; SameSite=None; Secure`;
   }, []);
 
+```
+
+- Initialize the function for logOut by using React.useCallBack();
+- Now just create the function to check whether it is **isAuthenticated**.
+
+```JavaScript
   const isAuthenticated = () => {
     const cookieValue = document.cookie
       .split("; ")
@@ -819,13 +830,23 @@ const AppContextWrapper = ({ children }) => {
     }
     return false;
   };
+```
 
+- Now by the help of useEffect load the data which is saved in local storage data.
+
+```Javascript
   React.useEffect(() => {
     if (localStorage.getItem("sections")) {
       dispatch(JSON.parse(localStorage.getItem("sections")));
     }
   }, []);
 
+```
+
+- By using <AppContext.provider> provide the methods inside the **value={{}}** which where declared <AppContext.provider>.
+- export AppContextWrapper, useAppContext.
+
+```JavaScript
   return (
     <AppContext.Provider
       value={{
@@ -842,7 +863,11 @@ const AppContextWrapper = ({ children }) => {
     </AppContext.Provider>
   );
 };
-// custom context.
+```
+
+- Here we converted it into custom hook.
+
+```Javascript
 const useAppContext = () => {
   return useContext(AppContext);
 };
@@ -903,29 +928,7 @@ export default function PieChart(props) {
 
 ## ScanDetails.js
 
-- In this section of the component we use react-router,material ui,Material Grid.
-- import the chart we have designed previously.
-- import the context which was created previously i.e **useAppContext** .
-- This component is for displaying the accessibility of the url in the cards and pie chart formate.
-- Create the Array of Object in which it consist of the label name and background color which is needed to be displayed on the Card.
-- Now, In react-router-dom there is function known as **useParams** to access the url data. So by using this functionality we can abstract the id of the record.
-- Initialize the state using **useState** name the state as **row**.
-- This state is for counting the number of the records are there.
-- Now,Implement the **useEffect** for fetching the data through api. During the fetch method pass the **id** to the last url so that we can fetch particular url web accessibility. Set that data into **row** state.
-- extract **addItem, removeItem** by using object destructuring method from useAppContext.
-- create the function handler named as **handleAddItem()** with _name_ as the parameter initially invoke **removeItem()**.
-- **removeItem()** because if we have to display another url web accessibility in the cards. Then first we have to clear the data which are already present.
-- use **switch** case for display particular issue of the accessibility of url in particular card.
-- for example **passes** message in passes card, **Violation** issue in Violation Cards vice versa.
-- It matches the case and displays the data in particular card.
-- after the iteration of the **switch** case use navigation to travel to another page the page where we get detailed web accessibility.
-- Create the function **chooseResultsCount** with name as parameter use switch case to display the number of the specific issue in the particular card.
-- handleViewDetailsClick() function with event and name as parameter in which we call **handleAddItem()** and pass name as parameter.
-- Two display Four cards two horizontal and two vertical and also add the Pie chart in flex manner.
-- For this implementation we use Grid system just check the how we have Implemented Grid to manage different child component in the same parent component.
-- While checking mainly observe on **sx={{}}** and **xs={}** part during implementation of the Grid.
-- Get **ScanDetails** from the **row.scanDetails[0]**.
-- pass the scanDetails as props to the pieChart.
+- Here we take the data from the custom context which was created above.
 
 ```JavaScript
 import React, { useState, useEffect } from "react";
@@ -937,6 +940,11 @@ import PieChart from "./Chart";
 import { useAppContext } from "../ContextState";
 import Link from "@mui/material/Link";
 
+```
+
+- Initialize the array of object with name and background color.
+
+```JavaScript
 const pairs = [
   {
     name: "passes",
@@ -957,6 +965,11 @@ const pairs = [
   },
 ];
 
+```
+
+- Extract the functions from context api.
+
+```JavaScript
 export default function ScanDetails() {
   let { id } = useParams();
   const [rows, setRows] = useState();
@@ -964,12 +977,22 @@ export default function ScanDetails() {
   const scanDetails = rows && rows?.ScanDetails[0];
   const { addItem, removeItem } = useAppContext();
 
+```
+
+- fetch the issue through the api using the id from the params.
+
+```JavaScript
   useEffect(() => {
     fetch(`http://localhost:8000/api/scans/${id}`)
       .then((response) => response.json())
       .then((res) => setRows(res?.data));
   }, [id]);
 
+```
+
+- conditionally display the issue separately in the cards.
+
+```JavaScript
   const handleAddItem = (name) => {
     removeItem();
     switch (name) {
@@ -991,6 +1014,11 @@ export default function ScanDetails() {
     navigate(`/scans/${id}/${name?.toLowerCase()}`);
   };
 
+```
+
+- Display the length of the issue in the cards.
+
+```JavaScript
   const chooseResultsCount = (name) => {
     switch (name) {
       case "passes":
@@ -1005,11 +1033,20 @@ export default function ScanDetails() {
         return 0;
     }
   };
+
+```
+
+```JavaScript
   const handleViewDetailsClick = (e, name) => {
     e.preventDefault();
     handleAddItem(name);
   };
 
+```
+
+- Displaying the issues in the cards.
+
+```JavaScript
   return (
     <Layout>
       <Grid container spacing={2} sx={{ display: { xs: "none", md: "flex" } }}>
@@ -1092,22 +1129,10 @@ export default function ScanDetails() {
   );
 }
 
+
 ```
 
 ## Scans.js
-
-- import all the requirement which are given don't worry about some feature which we have not seen we will this features further.
-- Create the array object with the entities of **field**, **headerName**,**flex**,**sortable** _Boolean to check the sorting_,**valueGetter** _which is used for the getting the value_ use the **dateFormat()**, and **renderCell** as the callback function which takes **params** as parameter. Inside the function use <Link><Link/> use href
-- Initialize the state for **searchValue** , **selectionModel**,**date** by using useState().
-- Initialize the state for the **pagination** using useState with default value as **pageSize: 5,page: 0**.
-- To display the data of the records from the database in pagination formate.use **POST** method on the **Api** using the **useCallBack()**.
-- **post** page: paginationModel.page, pageSize: paginationModel.pageSize,search: searchValue,field: sortingModel.field,
-  sort: sortingModel.sort, inside the body by stringifying the data.
-- In headers section get the token.
-- Note this section of component should not be visible to unauthorized person.
-- Use <Layout><Layout/> which is parent component inside that use <container><container/> ,<Box><Box/>, then place the <FormController/>
-- Now map the **data** and load the data inside the <DataGrid/>
-- use ternary condition for displaying the data if data represent show the data if not show _show records not found_.
 
 ```JavaScript
 import React, { useState, useEffect, useCallback } from "react";
@@ -1122,6 +1147,12 @@ import { useNavigate } from "react-router-dom";
 import FormController from "../Components/Forms/FormController";
 import { validUrl } from "../utils/helper";
 import { useAppContext } from "../ContextState";
+```
+
+- Create the array of the object with entities **field** **headerName** **flex** **sortable**.
+- valueGetter() for custom logic. (A Value Getter is a function that gets called allowing values to be pulled from literally anywhere, including executing any expressions you wish along the way)
+
+```JavaScript
 
 const columns = [
   { field: "url", headerName: "URL", flex: 1, sortable: false },
@@ -1141,6 +1172,13 @@ const columns = [
     ),
   },
 ];
+```
+
+- Get method getToken from context.
+- Create the states for **searchValue**.
+- Initiate Pagination state and sorting state
+
+```JavaScript
 
 export default function ScanTable() {
   const { getToken } = useAppContext();
@@ -1157,7 +1195,14 @@ export default function ScanTable() {
     field: "createdAt",
     sort: "asc",
   });
+```
 
+- Post the sorting implementation to the api so that it can load in the pagination manner.
+- If the user want to access this records they need to be signined that is authorized.
+- So we get pass the getToken() to the headers for authentication.
+- check the condition whether valid user or not then navigate it.
+
+```JavaScript
   useEffect(() => {
     fetch(`http://localhost:8000/api/scans/`, {
       method: "POST",
@@ -1188,7 +1233,9 @@ export default function ScanTable() {
     searchValue,
     navigate,
   ]);
+```
 
+```JavaScript
   const handleCallback = useCallback(() => {
     fetch("http://localhost:8000/api/scans", {
       method: "POST",
@@ -1213,7 +1260,11 @@ export default function ScanTable() {
     sortingModel.field,
     sortingModel.sort,
   ]);
+```
 
+- Used DataGrid for implementing pagination and sorting of the data
+
+```JavaScript
   return (
     <Layout>
       <Container>
@@ -1287,67 +1338,11 @@ export default function ScanTable() {
 
 ```
 
-## newScans.js
-
-- This component let's see if we have scanned new url how we store that web accessibility of url in the table.
-- import the dateFormat from the utils/helper.js create the array of object named as **columns** same as we done previously
-- Get the rows as props and create the state **paginationModel** using _useState_.
-- render this all in the <DataGrid/>.
-
-```JavaScript
-import * as React from "react";
-import { DataGrid } from "@mui/x-data-grid";
-import { dateFormat } from "../utils/helper";
-import Link from "@mui/material/Link";
-
-const columns = [
-  { field: "url", headerName: "URL", flex: 1 },
-  {
-    field: "createdAt",
-    headerName: "CREATED DATE",
-    flex: 1,
-    valueGetter: (params) => dateFormat(params?.row?.createdAt),
-  },
-  {
-    field: "results",
-    headerName: "RESULTS",
-    flex: 1,
-    renderCell: (params) => (
-      <Link href={`/scans/${params?.row?.id}`}>View Details</Link>
-    ),
-  },
-];
-
-export default function DataTable(props) {
-  const { rows } = props;
-  const [paginationModel, setPaginationModel] = React.useState({
-    page: 0,
-    pageSize: 5,
-  });
-  return (
-    <div style={{ height: 400, width: "100%" }}>
-      <DataGrid
-        rows={rows}
-        columns={columns}
-        paginationModel={paginationModel}
-        onPaginationModelChange={setPaginationModel}
-        rowsPerPageOptions={[5]}
-      />
-    </div>
-  );
-}
-
-```
-
 ## IssueDetails.js
 
 - import all the component which are given below.
 - extract **item** from the **useAppContext**.
-- During rendering apply parent component tag as <Layout><Layout/>.
-- Apply <Grid><Grid/> inside the <Grid><Grid/> apply **map()** on the **item** which was extracted from the **useAppContext**.
-- use <Accordion></Accordion> and <AccordionSummary> </AccordionSummary>.
-- use <Typography> <Typography/> to display various data inside the <Accordion></Accordion>.
-- Here,just go through it, it is simple.
+- map the **item** and show it in the Accordion
 
 ```JavaScript
 import React from "react";
@@ -1411,7 +1406,9 @@ export default function IssueDetails() {
 
 ## helper.js
 
-- This Component is the
+- This are the reusable component
+- dateFormatter function which formats the date.
+- validUrl() which checks whether the given url is valid in the input box.which is used in the TestUrl home feature component.
 
 ```JavaScript
 export function dateFormat(date) {
