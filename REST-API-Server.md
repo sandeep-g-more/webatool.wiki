@@ -81,9 +81,9 @@ server.ts
 
 ## What is Sequelize.js
 
-- Sequelize is promise based node js ORM (object-relational-Mapper) tool which helps to work with relational databases such as MySql,Postgresql etc.
+Sequelize is promise based node js ORM (object-relational-Mapper) tool which helps to work with relational databases such as MySql,Postgresql etc.
 
-### follow the steps below for the connection of the sequelize with our database.
+**follow the steps below for the connection of the sequelize with our database.**
 
 - We can configure the database connection by creating the instance of the Sequelize by providing connection parameters to the constructor, parameters like database name, username and password and option parameters like host and dialect. etc
 - We can disable it by providing the logging option to false to the constructor of Sequelize while creating the instance.

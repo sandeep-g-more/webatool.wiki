@@ -52,7 +52,7 @@ App.js
 ```
 
 > Let's see how we have used react js as our frontend framework for our project.
-> We will go by the above folder structure
+> We will go by the above folder structure.
 
 # Home
 
@@ -60,6 +60,166 @@ App.js
 
 - This component represents the header of our Home page.
 - In which it includes Logo name and the list of the elements such as **dashboard** **login** **docs** which are the navigating list element.
+
+- Create Array of objects with entity name and link.
+- name entity for displaying the field and link entity for navigating after clicking on the entity name.
+
+```JavaScript
+const pages = [
+  { name: "Documentation", link: "/docs" },
+  { name: "Dashboard", link: "/dashboard" },
+  { name: "Login", link: "/user/signin" },
+];
+
+```
+
+### Mobile responsiveness
+
+- **useState()** is a React Hook that lets you add a state variable to your component.
+- initialize the **anchorElNav** with useState().
+- This state is used to the state management of the **menubar** event.
+- **menubar** event is used in mobile responsiveness.
+
+```Javascript
+  const [anchorElNav, setAnchorElNav] = React.useState(null);
+```
+
+- **handleOpenNavMenu** is the function for event management purpose. This function takes an **event** as an parameter set this event in **_setAnchorElNav_** as the **currentTarget**.
+
+```Javascript
+  const handleOpenNavMenu = (event) => {
+    setAnchorElNav(event.currentTarget);
+  };
+```
+
+- **handleCloseNavMenu** is the function to close the menu bar which opened.For this we have to remove the event from the state.
+
+```Javascript
+  const handleCloseNavMenu = () => {
+    setAnchorElNav(null);
+  };
+
+```
+
+- Now it's time to return the jsx from the component.return the jsx inside the fragments.
+
+- **_Box_** import Box from material UI and apply the flexGrow and display css method to fit the element to the screen.
+
+```Javascript
+      <Box sx={{ flexGrow: 2, display: { xs: "flex", md: "none" } }}>
+```
+
+- **IconButton** and **MenuIcon** import this elements from the react mui. IconButton has handleOpenNavMenu state. which is defined for handling the state for opening and closing the menu bar.
+- Inside the IconButton render MenuIcon.
+
+```Javascript
+    <IconButton
+          size="large"
+          aria-label="account of current user"
+          aria-controls="menu-appbar"
+          aria-haspopup="true"
+          onClick={handleOpenNavMenu}
+          sx={{ color: "#1d1b1e" }}
+        >
+          <MenuIcon />
+        </IconButton>
+```
+
+- **Menu** Through this simple dialogue can be opened displaying the details regarding the menu items.
+- Inside this menu list will be rendered.
+
+```Javascript
+   <Menu
+          id="menu-appbar"
+          anchorEl={anchorElNav}
+          anchorOrigin={{
+            vertical: "bottom",
+            horizontal: "left",
+          }}
+          keepMounted
+          transformOrigin={{
+            vertical: "top",
+            horizontal: "left",
+          }}
+          open={Boolean(anchorElNav)}
+          onClose={handleCloseNavMenu}
+          sx={{
+            color: "#1d1b1e",
+            display: { xs: "block", md: "none" },
+          }}
+        >
+          {pages.map((page) => (
+            <MenuItem key={page?.name} onClick={handleCloseNavMenu}>
+              <Typography
+                component="a"
+                sx={{ textDecoration: "none" }}
+                textAlign="center"
+                href={page.link}
+              >
+                {page?.name}
+              </Typography>
+            </MenuItem>
+          ))}
+        </Menu>
+```
+
+### Web responsiveness
+
+- **Box**,**Typography**,**List** map the page object inside the List component.
+
+```JavaScript
+function HeaderWeb() {
+  return (
+    <Box sx={{ display: { xs: "none", md: "flex" }, ml: 5 }}>
+      <Typography
+        variant="h6"
+        noWrap
+        component="a"
+        href="/"
+        sx={{ textDecoration: "none", mt: 1 }}
+      >
+        WEBATOOL
+      </Typography>
+
+      <List
+        sx={{
+          display: "flex",
+          flexDirection: "row",
+          padding: 0,
+        }}
+      >
+        {pages.map((page) => (
+          <ListItemButton key={page?.name} href={page.link}>
+            <ListItemText primary={page.name} sx={{ color: "#121211" }} />
+          </ListItemButton>
+        ))}
+      </List>
+    </Box>
+  );
+}
+```
+
+- **AppBar** which is the mui component for the navbar.
+- **container** it is also an mui component.
+- **ToolBar** it is used for rendering the elements inside the **AppBar** component.
+
+```Javascript
+export default function Header() {
+  return (
+    <AppBar position="fixed" sx={{ backgroundColor: "#FFFFFF", boxShadow: 0 }}>
+      <Container disableGutters>
+        <Toolbar>
+          <HeaderWeb />
+          <HeaderMobile />
+        </Toolbar>
+      </Container>
+    </AppBar>
+  );
+}
+
+```
+
+### Code All Together.
 
 ```JavaScript
 import * as React from "react";
@@ -192,6 +352,38 @@ export default function Header() {
 
 - The component represents the plain text which gives brief idea about our application.
 
+### Mobile responsiveness.
+
+- **Box**,**Typography** for this apply style display **_xs_** as flex.
+- Inside **Box** implement extra use Typography three times.In inner box with different font color.
+
+```JavaScript
+<Box
+        sx={{ display: { xs: "flex", md: "none" }, flexDirection: "column" }}
+      >
+        <Box sx={{ textAlign: "center" }}>
+          <Typography variant="h4" color="#1d1b1e">
+            Check Accessibility
+          </Typography>
+          <Typography variant="h4" sx={{ color: "#6D28D9" }}>
+            of your Web Application here
+          </Typography>
+        </Box>
+        <Typography variant="h6" sx={{ color: "#1d1b1e", mt: 1 }}>
+          WebATool is an Web Accessibility Evaluation Tool for testing
+          application like websites and other HTML based User interfaces and
+          designed using an Axe Core Engine
+        </Typography>
+      </Box>
+```
+
+### Web Responsiveness.
+
+- **Box**,**Typography** for this apply style display **_md_** as flex.
+- Inside **Box** implement extra use Typography three times.In inner box with different font color.
+
+### Code all together
+
 ```JavaScript
 import React from "react";
 import Typography from "@mui/material/Typography";
@@ -217,7 +409,7 @@ export default function AppInfo() {
           designed using an Axe Core Engine
         </Typography>
       </Box>
-
+{/* for web responsiveness*/}
       <Box
         sx={{ display: { xs: "none", md: "flex" }, flexDirection: "column" }}
       >
@@ -262,6 +454,118 @@ export default function AppInfo() {
 - This component represents the input box which accepts the url from the user for analyzing purpose.
 - Circular progress icon get displayed until the web accessibility is under the process.
 - After the completion of analysis of the url is navigates to the Dashboard section where the issues of the url are shown.
+
+- create the state for storing **url** by using useState().
+
+```Javascript
+ const [url, setUrl] = useState("");
+```
+
+- **loading** state is for handling the loading state.
+
+```Javascript
+  const [loading, setLoading] = useState();
+```
+
+- The **useNavigate** hook returns an imperative method that you can use for changing location.
+- Create instance from the **useNavigate()** method.
+
+```Javascript
+  const navigate = useNavigate();
+```
+
+- Create an function using useCallback hook. inside which use fetch method for fetching the api.
+- Give the dependencies for the useCallback hook for which state has to be change.
+- Inside the fetch function. apply the method as **POST** for posting user entered **URL** to the server.
+- Pass the data from the body.
+
+```JavaScript
+ const handleCallback = useCallback(() => {
+    setLoading(true);
+    fetch("http://localhost:8000/api/scans/new", {
+      method: "POST",
+      body: JSON.stringify({
+        url: url,
+      }),
+      headers: {
+        "Content-type": "application/json; charset=UTF-8",
+      },
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (!data?.success) {
+          setError(data?.error);
+        } else {
+          navigate(`/scans/${data?.data?.scanId}`);
+        }
+        setLoading(false);
+      });
+  }, [navigate, setError, url]);
+```
+
+- Render the <FormController/> from the "../form/FormController".
+- pass the props such as **url**,**setUrl**,**validUrl**,**handleCallBack**.
+- import **validUrl** method "../utils/helper" it is the function to check whether entered data is valid url or not.
+
+```Javascript
+  <Box
+        sx={{
+          display: { xs: "none", md: "flex" },
+          flexDirection: "row",
+          justifyContent: "center",
+          mt: 2,
+        }}
+      >
+
+        <FormController
+          setUrl={setUrl}
+          url={url}
+          validUrl={validUrl}
+          handleCallback={handleCallback}
+          width="100%"
+          buttonName="Test Url"
+        />
+```
+
+- For loading the component take a state as boolean.
+- Apply conditional rendering method for the component for loading.
+-
+
+```Javascript
+  {loading && (
+        <Box
+          sx={{
+            display: { xs: "none", md: "flex" },
+            mt: 2,
+            justifyContent: "center",
+            height: "80px",
+            width: "100%",
+            // mr:10
+          }}
+        >
+          <Box
+            sx={{
+              display: { xs: "none", md: "flex" },
+              alignItems: "center",
+              backgroundColor: "purple",
+              justifyContent: "center",
+              p: 1,
+              width: "65%",
+              borderRadius: 1,
+              mt: 2,
+              color: "#FFFFFF",
+              mr: 4,
+              pl: 2,
+            }}
+          >
+            <CircularProgress sx={{ mr: 2, color: "#FFFFFF" }} />{" "}
+            <span> {"  "} Processing....</span>
+          </Box>
+        </Box>
+      )}
+```
+
+### Code all together
 
 ```JavaScript
 import React, { useCallback, useState } from "react";
@@ -365,6 +669,45 @@ export default function TestUrl(props) {
 ## VisualSection.js
 
 - This section of the component gives the visual representation of the application.
+- we have applied here **Grid** css
+
+```Javascript
+    <Grid
+        container
+        sx={({ textAlign: "center" }, { display: { xs: "flex", md: "none" } })}
+      >
+</Grid>
+```
+
+- Make grid of two sections where Visual
+  Analytics Reports text typography goes in one section and image related to dashboard goes in another section.
+
+```Javascript
+        <Grid item xs={12} sx={{ mt: 2 }}>
+          <Box sx={{ textAlign: "center" }}>
+            <Typography variant="h4" sx={{ color: color }}>
+              Visual
+            </Typography>
+            <br />
+            <Typography variant="h4" sx={{ color: color }}>
+              Analytics Reports
+            </Typography>
+          </Box>
+        </Grid>
+
+
+        <Grid item xs={12} sx={{ mt: 2 }}>
+          <img
+            src={WebATool}
+            alt="webatool"
+            width="100%"
+            height="auto"
+            loading="lazy"
+          />
+        </Grid>
+```
+
+- Apply display flex for mobile responsiveness and for web responsiveness.
 
 ```JavaScript
 import React from "react";
