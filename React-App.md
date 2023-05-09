@@ -219,6 +219,8 @@ export default function Header() {
 
 ```
 
+![Alt text](Images/Header.png)
+
 ### Code All Together.
 
 ```JavaScript
@@ -381,6 +383,7 @@ export default function Header() {
 
 - **Box**,**Typography** for this apply style display **_md_** as flex.
 - Inside **Box** implement extra use Typography three times.In inner box with different font color.
+  ![Alt text](Images/Headline.png)
 
 ### Code all together
 
@@ -565,6 +568,8 @@ export default function AppInfo() {
       )}
 ```
 
+![Alt text](Images/TestUrl.png)
+
 ### Code all together
 
 ```JavaScript
@@ -709,6 +714,10 @@ export default function TestUrl(props) {
 
 - Apply display flex for mobile responsiveness and for web responsiveness.
 
+### Code All together.
+
+![Alt text](Images/Footer.png)
+
 ```JavaScript
 import React from "react";
 import Typography from "@mui/material/Typography";
@@ -786,6 +795,65 @@ export default function VisualSection() {
 
 - Some users intentionally or unintentionally passes invalid url or some kind of string to the input box.
 - So rather than hitting the wrong data to the database we can just verify there whether it is valid url or not.
+- Create an state using useState to catch the error.
+
+```Javascript
+  const [error, setError] = useState(undefined);
+```
+
+- Define an handle function to update the **error** state.
+
+```Javascript
+  const handleClose = () => {
+    setError(undefined);
+  };
+```
+
+- import the **Box** from the material apply parent element as Box while returning javascript.
+
+```Javascript
+<Box>
+<Box  sx={{ display: "flex", flexDirection: "column" }}>
+</Box>
+</Box>
+```
+
+- import the component from current feature. such as **ToolInfo**,**TestUrl**,**VisualSection**.
+
+```JavaScript
+<Box  sx={{ display: "flex", flexDirection: "column" }}>
+    <ToolInfo />
+    <TestUrl setError={setError} />
+    <VisualSection />
+</Box>
+```
+
+- Define the Alert function to show alert message. using the **forwardRef(()=>{})** which is used for exposing the Dom to parent node.
+- use SnackBar component from the material to display popup model error whenever user enter value other than valid **valid** url.
+- for showing the error render **Alert** component to display data.
+- Apply conditional rendering to display this component.
+- Call handleClose function inside the Alert component.
+
+```JavaScript
+       {error !== undefined && (
+          <Snackbar
+            anchorOrigin={{ vertical: "top", horizontal: "right" }}
+            open={error !== undefined}
+            autoHideDuration={6000}
+            onClose={handleClose}
+          >
+            <Alert
+              onClose={handleClose}
+              severity="error"
+              sx={{ width: "100%" }}
+            >
+              {error}
+            </Alert>
+          </Snackbar>
+        )}
+```
+
+### Code all together
 
 ```JavaScript
 import React, { useState } from "react";
@@ -840,6 +908,7 @@ export default function Main() {
 - The layout is the parent component of the main component.
 - import the header.
 - first render the Header component and then render it's children.
+- The children is <Main/> component.
 
 ```JavaScript
 import { Box } from "@mui/system";
@@ -855,10 +924,12 @@ export default function Layout({ children }) {
 
 ```
 
+![Alt text](Images/HomePage.png)
+
 ### Home.js
 
 - import given components.
-- all the child components are brought in this component so that we can export our home page feature bunch in single component to app.js
+- All the child components are brought in this component so that we can export our home page feature bunch in single component to app.js
 
 ```JavaScript
 import React from "react";
@@ -894,6 +965,35 @@ Here we finished the Home page component features
 ## Navbar.js
 
 - This component represent the Header of our DashBoard.
+- import the AppBar from the MUI.
+
+```Javascript
+  <AppBar
+      position="absolute"
+      sx={{ backgroundColor: "#fffbff", boxShadow: "none" }}
+    >
+  </AppBar>
+```
+
+- import the ToolBar from MUI and render it inside the AppBar.
+
+```JavaScript
+     <Toolbar>
+        <Typography
+          variant="h6"
+          component="a"
+          href="/"
+          sx={{ textDecoration: "none" }}
+          color="#1d1b1e"
+        >
+          WEBATOOL
+        </Typography>
+      </Toolbar>
+```
+
+![Alt text](Images/DashHeader.png)
+
+### Code AllTogether
 
 ```JavaScript
 import * as React from "react";
@@ -929,6 +1029,71 @@ export default function DashBoardNavBar() {
 - On the left side of the dashboard page we represent three list icons with there name.
 - ListItem such as **DashBoard** **newScans** **Scans**.
 - This ListItems are Navigatable.
+- Create the **color** constant variable and array of objects.
+- **listConfig** array object consist of path,name and color entity.
+
+```Javascript
+const color = "#1d1b1e";
+const listConfig = [
+  {
+    path: "/dashboard",
+    name: "DashBoard",
+    color,
+  },
+  {
+    path: "/scans",
+    name: "Scans",
+    color,
+  },
+  {
+    path: "/",
+    name: "New Scans",
+    color,
+  },
+];
+
+```
+
+- Create an function named as **GetIcon**. Inside which use switch case parameter as **name** to display the icon as per there names.
+
+```Javascript
+function GetIcons(name) {
+  switch (name) {
+    case "DashBoard":
+      return <DashboardIcon sx={{ color: "#1d1b1e" }} />;
+    case "Scans":
+      return <DashboardOutlinedIcon sx={{ color: "#1d1b1e" }} />;
+    case "New Scans":
+      return <DashboardCustomizeRoundedIcon sx={{ color: "#1d1b1e" }} />;
+    default:
+      return <></>;
+  }
+}
+```
+
+- import **List**,**ListItemButton**,**ListItemIcon**,**ListItemText** from react material UI.
+
+```Javascript
+  <List component="nav" sx={{ mr: 10, mt: 2 }}>
+      {listConfig?.map((item) => {
+        return (
+          <ListItemButton href={item?.path} key={item?.name}>
+            <ListItemIcon sx={{ color: item?.color }}>
+              {GetIcons(item?.name)}
+            </ListItemIcon>
+            <ListItemText
+              primary={item?.name}
+              sx={{ color: item?.color, display: { xs: "none", md: "flex" } }}
+            />
+          </ListItemButton>
+        );
+      })}
+    </List>
+```
+
+![Alt text](Images/navPannel.png)
+
+### Code AllTogether
 
 ```JavaScript
 import * as React from "react";
@@ -994,10 +1159,13 @@ export default function ListItems() {
 
 ```
 
+![Alt text](Images/CommingSoon.png)
+
 ## DashBoard.js
 
 - Inside the DashBoard component import the layout which the parent component.
 - after that just use <Typography> for loading message.
+- This component will be rendered only when don't render the result the url.
 
 ```JavaScript
 import Box from "@mui/system/Box";
@@ -1021,10 +1189,31 @@ export default function DashBoard() {
 
 - Take the children as the props.
 - This is the parent component of the **DashBoard** feature.
-- import the navbar of the dashboard and render it inside the fragment.
-- Implement the Grid System left and right.
-- left space keep it low as 2 for rendering the listItems.
-- In right space render the DashBoard.js
+- import the navbar of the dashboard <DashBoardNavBar /> and render it inside the fragment.
+- Implement the Grid System left and right.Left space keep it low as 2 for rendering the <ListItems />.In right space render the DashBoard.js which will get children
+- The **{childrens}** while be _Cards_ and _PieChart_.
+-
+
+```JavaScript
+   <Grid container spacing={1}>
+          <Grid
+            item
+            xs={2}
+            sx={{
+              mt: 2,
+              backgroundColor: "#21005D",
+              height: "100vh",
+              justifyContent: "left",
+            }}
+          >
+            <ListItems />
+          </Grid>
+          <Grid item xs={10} sx={{ mt: 4, color: "#FFFFFF" }}>
+            {children}
+          </Grid>
+        </Grid>
+```
+
 - export this component.
 
 ```JavaScript
@@ -1094,7 +1283,7 @@ export default Layout;
 - Now we will implement context method to create context.
 - create the context using **AppContext**.
 - create the custom context named as **AppContextWrapper**.
-- Apply useReducer() for management of states.
+- Apply useReducer() for management of the states.
 
 ```JavaScript
 import React, { createContext, useContext, useReducer } from "react";
@@ -1132,6 +1321,9 @@ const AppContextWrapper = ({ children }) => {
 
 ```
 
+- Store the token in function variable. use cookie method to retrain the token
+- Initialize this using React.useCallback(()=>{})
+
 ```JavaScript
   const Authenticate = React.useCallback((token) => {
     document.cookie = `token=${token}; SameSite=None; Secure`;
@@ -1141,6 +1333,8 @@ const AppContextWrapper = ({ children }) => {
 
 - Initialize the function by using React.useCallback hook for authentication purpose as the **token** as parameter.
   call document.cookie=``.
+- here we receive the token in the formate **token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImJhbGFqaS5oYW1iZXJlQGdtYWlsLmNvbSIsInBhc3N3b3JkIjoic2FuZHkiLCJpYXQiOjE2ODMyNjk2NzAsImV4cCI6MTY4MzMxMjg3MH0.beYq1k7sPX2GdryNQ0MG2Z5f2-Zkpfp7butM152A5cE; token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJlbWFpbCI6ImJhbGFqaS5oYW1iZXJlQGdtYWlsLmNvbSIsInBhc3N3b3JkIjoic2FuZHkiLCJpYXQiOjE2ODMyNjc0MDksImV4cCI6MTY4MzMxMDYwOX0.eXbdUjd8btuDyTvt0rSSGMXamrvDd18VMaldbjOVUNs**
+- We need to modify this token
 
 ```JavaScript
   const getToken = () => {
@@ -1161,6 +1355,7 @@ const AppContextWrapper = ({ children }) => {
 
 - Initialize the function for logOut by using React.useCallBack();
 - Now just create the function to check whether it is **isAuthenticated**.
+- In this we will be token by parsing it into required data.
 
 ```JavaScript
   const isAuthenticated = () => {
@@ -1176,14 +1371,15 @@ const AppContextWrapper = ({ children }) => {
 ```
 
 - Now by the help of useEffect load the data which is saved in local storage data.
+- We will dispatch the data to the useReducer state.
 
 ```Javascript
   React.useEffect(() => {
     if (localStorage.getItem("sections")) {
       dispatch(JSON.parse(localStorage.getItem("sections")));
-    }
-  }, []);
 
+  }, []);
+}
 ```
 
 - By using <AppContext.provider> provide the methods inside the **value={{}}** which where declared <AppContext.provider>.
@@ -1209,6 +1405,7 @@ const AppContextWrapper = ({ children }) => {
 ```
 
 - Here we converted it into custom hook.
+- _we configure this context in parent component in App.js_
 
 ```Javascript
 const useAppContext = () => {
@@ -1218,14 +1415,151 @@ export { AppContextWrapper, useAppContext };
 
 ```
 
+## Code AllTogether
+
+```Javascript
+import React, { createContext, useContext, useReducer } from "react";
+
+export const AppContext = createContext({});
+
+const AppContextWrapper = ({ children }) => {
+  const reducer = (state, items) => {
+    return { ...state, items: items };
+  };
+
+  const [state, dispatch] = useReducer(reducer, {});
+  // console.log("states", state);
+  const addItem = React.useCallback((item) => {
+    console.log("callback", item);
+    localStorage.setItem("sections", JSON.stringify(item));
+    dispatch(item);
+  }, []);
+
+  const removeItem = React.useCallback(() => {
+    localStorage.setItem("sections", JSON.stringify([]));
+    dispatch([]);
+  }, []);
+
+  const Authenticate = React.useCallback((token) => {
+    document.cookie = `token=${token}; SameSite=None; Secure`;
+  }, []);
+
+  const getToken = () => {
+    console.log("cookie", document.cookie);
+    return document.cookie
+      .split("; ")
+      .find((row) => row.startsWith("token="))
+      ?.split("=")[1];
+  };
+
+  const logOut = React.useCallback(() => {
+    document.cookie = `token=${""}; SameSite=None; Secure`;
+  }, []);
+
+  const isAuthenticated = () => {
+    const cookieValue = document.cookie
+      .split("; ")
+      .find((row) => row.startsWith("token="))
+      ?.split("=")[1];
+    if (cookieValue) {
+      return true;
+    }
+    return false;
+  };
+
+  React.useEffect(() => {
+    if (localStorage.getItem("sections")) {
+      dispatch(JSON.parse(localStorage.getItem("sections")));
+    }
+  }, []);
+
+  return (
+    <AppContext.Provider
+      value={{
+        ...state,
+        addItem,
+        removeItem,
+        Authenticate,
+        isAuthenticated,
+        logOut,
+        getToken,
+      }}
+    >
+      {children}
+    </AppContext.Provider>
+  );
+};
+
+const useAppContext = () => {
+  return useContext(AppContext);
+};
+
+export { AppContextWrapper, useAppContext };
+
+```
+
 # Scan
 
 ## Chart.js
 
-- import the Chart from the chart.js
-- import Pie chart from react-chartjs-2.
+- import the Chart from the chart.js and Pie chart from react-chartjs-2.
+
+```JavaScript
+import { Chart as ChartJS, ArcElement, Tooltip, Legend } from "chart.js";
+import { Pie } from "react-chartjs-2";
+```
+
+- Create manual color configuration for the pieChart purpose.
+
+```JavaScript
+
+ChartJS.register(ArcElement, Tooltip, Legend);
+
+function chartConfig(arr) {
+  return {
+    labels: ["Violations", "In Applicable", "In Complete", "Passes"],
+    datasets: [
+      {
+        // label: "# of Votes",
+        data: arr,
+        backgroundColor: ["#8C1D18", "#938F99", "#FFD8E4", "#D0BCFF"],
+        borderColor: ["#8C1D18  ", "#938F99", "#FFD8E4", "#D0BCFF"],
+        borderWidth: 1,
+      },
+    ],
+  };
+}
+
+```
+
+- Render the results which are obtained from the ScanDetails component.In the pieChart MUI component.
+
+```JavaScript
+
+export default function PieChart(props) {
+  const { results } = props;
+  const arr = [
+    results?.violations?.length,
+    results?.inapplicable?.length,
+    results?.incomplete?.length,
+    results?.passes?.length,
+  ];
+  return (
+    <Pie
+      data={chartConfig(arr)}
+      width={"90%"}
+      height={"350px"}
+      options={{ maintainAspectRatio: false }}
+    />
+  );
+}
+```
+
 - Get the Pie chart sample code from React Mui.
 - export this component
+  ![Alt text](Images/PieChart.png)
+
+### Code AllTogether
 
 ```JavaScript
 import React from "react";
@@ -1311,6 +1645,9 @@ const pairs = [
 ```
 
 - Extract the functions from context api.
+- get the id of current scan element using useParams() method of react-router-dom.
+- navigate to the /scans/:id/details page.
+- rows state get array of objects with accessibility results.
 
 ```JavaScript
 export default function ScanDetails() {
@@ -1323,6 +1660,7 @@ export default function ScanDetails() {
 ```
 
 - fetch the issue through the api using the id from the params.
+- useEffect() hook is used to display the scan details.
 
 ```JavaScript
   useEffect(() => {
@@ -1334,6 +1672,7 @@ export default function ScanDetails() {
 ```
 
 - conditionally display the issue separately in the cards.
+- after getting selected navigate to the scan detail page.
 
 ```JavaScript
   const handleAddItem = (name) => {
@@ -1359,7 +1698,7 @@ export default function ScanDetails() {
 
 ```
 
-- Display the length of the issue in the cards.
+- Display the length of the issue in the cards by using switch method.
 
 ```JavaScript
   const chooseResultsCount = (name) => {
@@ -1378,6 +1717,8 @@ export default function ScanDetails() {
   };
 
 ```
+
+- Handler function for adding the item.
 
 ```JavaScript
   const handleViewDetailsClick = (e, name) => {
@@ -1475,7 +1816,190 @@ export default function ScanDetails() {
 
 ```
 
+![Alt text](Images/Cards.png)
+
+### Code AllTogether
+
+```JavaScript
+import React, { useState, useEffect } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import Grid from "@mui/material/Grid";
+import Layout from "../DashBoard/Layout";
+import { Card, Typography } from "@mui/material";
+import PieChart from "./Chart";
+import { useAppContext } from "../ContextState";
+import Link from "@mui/material/Link";
+
+const pairs = [
+  {
+    name: "passes",
+    backgroundColor: "#D0BCFF",
+  },
+  {
+    name: "inapplicable",
+
+    backgroundColor: "#938F99",
+  },
+  {
+    name: "incomplete",
+    backgroundColor: "#FFD8E4",
+  },
+  {
+    name: "violations",
+    backgroundColor: "#8C1D18",
+  },
+];
+
+export default function ScanDetails() {
+  let { id } = useParams();
+  const [rows, setRows] = useState();
+  const navigate = useNavigate();
+  const scanDetails = rows && rows?.ScanDetails[0];
+  const { addItem, removeItem } = useAppContext();
+
+  useEffect(() => {
+    fetch(`http://localhost:8000/api/scans/${id}`)
+      .then((response) => response.json())
+      .then((res) => setRows(res?.data));
+  }, [id]);
+
+  const handleAddItem = (name) => {
+    removeItem();
+    switch (name) {
+      case "passes":
+        addItem(scanDetails?.results?.passes);
+        break;
+      case "inapplicable":
+        addItem(scanDetails?.results?.inapplicable);
+        break;
+      case "incomplete":
+        addItem(scanDetails?.results?.incomplete);
+        break;
+      case "violations":
+        addItem(scanDetails?.results?.violations);
+        break;
+      default:
+        addItem([]);
+    }
+    navigate(`/scans/${id}/${name?.toLowerCase()}`);
+  };
+
+  const chooseResultsCount = (name) => {
+    switch (name) {
+      case "passes":
+        return scanDetails?.results?.passes?.length;
+      case "inapplicable":
+        return scanDetails?.results?.inapplicable?.length;
+      case "incomplete":
+        return scanDetails?.results?.incomplete?.length;
+      case "violations":
+        return scanDetails?.results?.violations?.length;
+      default:
+        return 0;
+    }
+  };
+  const handleViewDetailsClick = (e, name) => {
+    e.preventDefault();
+    handleAddItem(name);
+  };
+
+  return (
+    <Layout>
+      <Grid
+        container
+        spacing={2}
+        sx={{ display: { xs: "none", md: "flex" } }}
+      >
+        <Grid item xs={6} >
+          <Grid container spacing={2} >
+            {pairs?.map((item) => {
+              return (
+                <Grid item xs={6} key={item.name} >
+                  <Card
+                    sx={{
+                      height: "110px",
+                      background: item?.backgroundColor,
+                      p: 2,
+                    }}
+                  >
+                    <Typography variant="h6">{item?.name}</Typography>
+                    <Typography variant="h3" sx={{ textAlign: "center" }}>
+                      {chooseResultsCount(item?.name)}
+                    </Typography>
+                    <Typography sx={{ textAlign: "right" }}>
+                      <Link
+                        // onClick={(e) => handleViewDetailsClick(e, item?.name)}
+                        onClick={(e) => handleAddItem(item?.name)}
+                        sx={{ color: "black" }}
+                      >
+                        View Details{" "}
+                      </Link>
+                    </Typography>
+                  </Card>
+                </Grid>
+              );
+            })}
+          </Grid>
+        </Grid>
+        <Grid item xs={6}>
+          <PieChart results={scanDetails?.results} sx={{ height: "50px" }} />
+        </Grid>
+      </Grid>
+
+
+
+
+
+
+      {/* MobileLayout */}
+      <Grid
+        container
+        spacing={2}
+        sx={{ display: { xs: "flex", md: "none" }, mt: 2 }}
+      >
+        <Grid item xs={12}>
+          <Grid container spacing={2}>
+            {pairs?.map((item) => {
+              return (
+                <Grid item xs={6} key={item.name}>
+                  <Card
+                    sx={{
+                      p: 1,
+                      flexDirection: "column",
+                      background: item?.backgroundColor,
+                    }}
+                  >
+                    <Typography variant="h6">{item?.name}</Typography>
+                    <Typography variant="h3" sx={{ textAlign: "center" }}>
+                      {chooseResultsCount(item?.name)}
+                    </Typography>
+                    <Typography sx={{ textAlign: "right" }}>
+                      <Link
+                        onClick={(e) => handleViewDetailsClick(e, item?.name)}
+                        sx={{ color: "black" }}
+                      >
+                        View Details{" "}
+                      </Link>
+                    </Typography>
+                  </Card>
+                </Grid>
+              );
+            })}
+          </Grid>
+        </Grid>
+        <Grid item xs={12} sx={{ mt: 2 }}>
+          <PieChart results={scanDetails?.results} />
+        </Grid>
+      </Grid>
+    </Layout>
+  );
+}
+
+```
+
 ## Scans.js
+
+- import this components.
 
 ```JavaScript
 import React, { useState, useEffect, useCallback } from "react";
@@ -1681,11 +2205,213 @@ export default function ScanTable() {
 
 ```
 
+### Code AllTogether
+
+```JavaScript
+import React, { useState, useEffect, useCallback } from "react";
+import Layout from "../DashBoard/Layout";
+import Link from "@mui/material/Link";
+import Container from "@mui/system/Container";
+import Typography from "@mui/material/Typography";
+import Box from "@mui/material/Box";
+import { dateFormat } from "../utils/helper";
+import { DataGrid } from "@mui/x-data-grid";
+import { useNavigate } from "react-router-dom";
+import FormController from "../Components/Forms/FormController";
+import { validUrl } from "../utils/helper";
+import { useAppContext } from "../ContextState";
+import { filterItems } from "../utils/helper";
+
+const columns = [
+  { field: "url", headerName: "URL", flex: 1, sortable: false },
+  {
+    field: "createdAt",
+    headerName: "CREATED DATE",
+    flex: 1,
+    valueGetter: (params) => dateFormat(params?.row?.createdAt),
+  },
+  {
+    field: "results",
+    headerName: "RESULTS",
+    flex: 1,
+    sortable: false,
+    renderCell: (params) => (
+      <Link href={`/scans/${params?.row?.id}`}>View Details</Link>
+    ),
+  },
+];
+export default function ScanTable() {
+  const { getToken } = useAppContext();
+  const [selectionModel, setSelectionModel] = useState();
+  const navigate = useNavigate();
+  const [data, setData] = useState();
+  const [searchValue, setSearchValue] = useState("");
+  const [paginationModel, setPaginationModel] = React.useState({
+    pageSize: 5,
+    page: 0,
+  });
+
+  const [sortingModel, setSortingModel] = React.useState({
+    field: "createdAt",
+    sort: "asc",
+  });
+
+  useEffect(() => {
+    fetch(`http://localhost:8000/api/scans/`, {
+      method: "POST",
+      body: JSON.stringify({
+        page: paginationModel.page,
+        pageSize: paginationModel.pageSize,
+        search: searchValue,
+        field: sortingModel.field,
+        sort: sortingModel.sort,
+      }),
+      headers: {
+        "Content-type": "application/json; charset=UTF-8",
+        authorization: `Bearer ${getToken()}`,
+      },
+    })
+      .then((response) => response.json())
+      .then((data) => {
+        if (data.code === "401") {
+          navigate(`/user/signin`);
+        }
+        setData(data);
+      });
+  }, [
+    paginationModel.page,
+    paginationModel.pageSize,
+    sortingModel.field,
+    sortingModel.sort,
+    searchValue,
+    navigate,
+    getToken,
+  ]);
+
+  const handleCallback = useCallback(() => {
+    fetch("http://localhost:8000/api/scans", {
+      method: "POST",
+      body: JSON.stringify({
+        page: paginationModel.page,
+        pageSize: paginationModel.pageSize,
+        search: searchValue,
+        order: ["createdAt", "ASC"],
+        field: sortingModel.field,
+        sort: sortingModel.sort,
+      }),
+      headers: {
+        "Content-type": "application/json; charset=UTF-8",
+      },
+    })
+      .then((response) => response.json())
+      .then((data) => setData(data));
+  }, [
+    paginationModel.page,
+    paginationModel.pageSize,
+    searchValue,
+    sortingModel.field,
+    sortingModel.sort,
+  ]);
+
+  // trying to add filter search
+
+  function filterItems(items, searchValue) {
+    searchValue = searchValue.toLowerCase();
+     var item= items.filter((item) =>
+      item.url.split(" ").some((word) => word.toLowerCase().includes(searchValue))
+
+    );
+    console.log('items',item)
+    setData(item)
+  }
+  return (
+    <Layout>
+      <Container>
+        <Box
+          sx={{
+            display: { xs: "none", md: "flex" },
+            flexDirection: "row",
+            justifyContent: "center",
+            mt: 2,
+          }}
+        >
+          <FormController
+            setUrl={setSearchValue}
+            url={searchValue}
+            validUrl={validUrl}
+            // onChange={()=>filterItems(data,searchValue)}
+            handleCallback={handleCallback}
+            width="100%"
+            buttonName="Search"
+          />
+        </Box>
+        {/* {console.log("data", data)} */}
+        {data ? (
+          <div style={{ height: 400, width: "100%" }}>
+            <DataGrid
+              sx={{
+                mt: 2,
+                // height: "0px",
+              }}
+              disableColumnFilter
+              disableColumnMenu
+              disableColumnSelector
+              rows={data?.rows}
+              rowCount={data?.count}
+              columns={columns}
+              paginationModel={paginationModel}
+              onPaginationModelChange={setPaginationModel}
+              rowsPerPageOptions={[5]}
+              paginationMode="server"
+              onSelectionModelChange={(selection) => {
+                if (selection.length > 1) {
+                  const selectionSet = new Set(selectionModel);
+                  const result = selection.filter((s) => !selectionSet.has(s));
+
+                  setSelectionModel(result);
+                } else {
+                  setSelectionModel(selection);
+                }
+              }}
+              checkboxSelection
+              sortingMode="server"
+              sortingModel={sortingModel}
+              onSortModelChange={(model) => setSortingModel(model[0])}
+            />
+          </div>
+        ) : (
+          <Box>
+            <Typography
+              component="h1"
+              variant="h4"
+              color="#1d1b1e"
+              sx={{ mt: 2 }}
+            >
+              Records not found
+            </Typography>
+          </Box>
+        )}
+      </Container>
+    </Layout>
+  );
+}
+```
+
 ## IssueDetails.js
 
 - import all the component which are given below.
 - extract **item** from the **useAppContext**.
 - map the **item** and show it in the Accordion
+
+- Get the **items** from context.
+
+```JavaScript
+  const { items } = useAppContext();
+```
+
+- Give the parent component as <Layout></layout>
+
+### Code AllTogether
 
 ```JavaScript
 import React from "react";
@@ -1752,6 +2478,56 @@ export default function IssueDetails() {
 - This are the reusable component
 - dateFormatter function which formats the date.
 - validUrl() which checks whether the given url is valid in the input box.which is used in the TestUrl home feature component.
+
+- for the DateFormat take the date as parameter
+- create an array of months.Extract the date from the Date constructor.
+
+```Javascript
+  const newDate = new Date(date);
+  const monthNames = [
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr",
+    "May",
+    "Jun",
+    "Jul",
+    "Aug",
+    "Sep",
+    "Oct",
+    "Nov",
+    "Dec",
+  ];
+```
+
+- Now by using instance method **getDate()**,**getMonth()** get monthIndex and day.
+- Pass this monthIndex value to array and get month.
+- get the year by passing getFullYear() instance method.
+- return all this through string literals.
+
+```JavaScript
+ const day = newDate.getDate();
+  const monthIndex = newDate.getMonth();
+  const monthName = monthNames[monthIndex];
+  const year = newDate.getFullYear();
+  return `${day} ${monthName} ${year}`;
+```
+
+- for validation of the input url pass the parameter url in try/catch block in
+  **new URL()**.
+
+```JavaScript
+export  function validUrl(inputUrl){
+  try {
+    new URL(inputUrl);
+    return true;
+  } catch (error) {
+    return false;
+  }
+};
+```
+
+### Code AllTogether
 
 ```JavaScript
 export function dateFormat(date) {
